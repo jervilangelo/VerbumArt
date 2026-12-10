@@ -1,12 +1,23 @@
-# VerbumArt
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/logo/verbumart-horizontal-dark.svg">
+    <img src="assets/branding/logo/verbumart-horizontal-light.svg" alt="VerbumArt" width="360">
+  </picture>
+</p>
 
-**Create. Curate. Publish. Automatically.**
+<p align="center"><em>Verified words, composed with art.</em></p>
+
+# VerbumArt
 
 VerbumArt is an open-source project for turning verified quotations into artwork-led social posters. It is designed for editors and community publishers who want a repeatable workflow with reliable citations, meaningful image selection and control over what gets published.
 
 ## Project status
 
-VerbumArt is in architectural planning. This repository contains the [master plan](MASTER_PLAN.md) and [contributor instructions](AGENTS.md). Application features and integrations described below are planned. The first implementation phase will establish the product identity and design system.
+VerbumArt is in architectural planning. This repository contains the [master plan](MASTER_PLAN.md), [contributor instructions](AGENTS.md) and the Phase 0 brand identity. Application features and integrations described below are planned.
+
+## Brand
+
+Phase 0 established the platform identity: the *Opened Canvas* symbol (a Roman V cut through a painting panel), the colour and type system, and production logo, icon and social assets. See the [brand guidelines](docs/branding/BRAND_GUIDELINES.md) and [`assets/branding/`](assets/branding/). Workspace posters use their own branding, so the pilot workspace's identity is separate from VerbumArt's.
 
 ## Planned workflow
 

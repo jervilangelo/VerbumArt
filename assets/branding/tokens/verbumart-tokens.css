@@ -1,0 +1,65 @@
+/*
+ * VerbumArt platform design tokens — Phase 0.
+ * Source of truth: docs/branding/BRAND_GUIDELINES.md
+ * Platform UI only. Workspace poster branding (e.g. The Bruised Pilgrim) is configured per workspace
+ * and must not reuse these as defaults for published artwork.
+ */
+:root {
+  /* colour · light (default) */
+  --va-background: #FAF8F4;      /* Vellum */
+  --va-surface: #FFFFFF;         /* Paper */
+  --va-surface-muted: #F2EEE6;   /* Vellum deep — sidebars, wells */
+  --va-text: #23211F;            /* Ink — 15.1:1 on background */
+  --va-text-muted: #5F5952;      /* Pumice — 6.5:1 */
+  --va-primary: #284437;         /* Gallery Green — 10.0:1 */
+  --va-on-primary: #FAF8F4;
+  --va-secondary: #3F5365;       /* Slate — 7.5:1 */
+  --va-accent: #8B512E;          /* Sienna — 6.0:1 */
+  --va-border: #D9D2C5;          /* decorative dividers only */
+  --va-border-control: #8C857A;  /* inputs, toggles, focusable outlines — 3.4:1 */
+  --va-focus: #284437;
+
+  /* typography */
+  --va-font-serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --va-font-sans: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --va-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --va-text-display: 600 3rem/3.375rem var(--va-font-serif);   /* 48/54 */
+  --va-text-page: 600 2rem/2.5rem var(--va-font-serif);        /* 32/40 */
+  --va-text-section: 600 1.5rem/2rem var(--va-font-sans);      /* 24/32 */
+  --va-text-body: 400 1rem/1.5rem var(--va-font-sans);         /* 16/24 */
+  --va-text-support: 400 0.875rem/1.25rem var(--va-font-sans); /* 14/20 */
+  --va-text-quote: italic 400 1.25rem/1.75rem var(--va-font-serif);
+
+  /* space (4 px base) */
+  --va-space-1: 4px; --va-space-2: 8px; --va-space-3: 12px; --va-space-4: 16px;
+  --va-space-6: 24px; --va-space-8: 32px; --va-space-12: 48px; --va-space-16: 64px;
+
+  /* shape */
+  --va-radius-sm: 4px;  /* buttons, inputs, chips (pill chips use 999px) */
+  --va-radius-md: 8px;  /* cards, dialogs */
+  --va-radius-lg: 12px; /* sheets, large media containers */
+
+  /* motion */
+  --va-duration-fast: 120ms;
+  --va-duration-base: 180ms;
+  --va-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="dark"] {
+  --va-background: #191B19;      /* Night */
+  --va-surface: #242722;         /* Night surface */
+  --va-surface-muted: #1F221E;
+  --va-text: #F5F1E9;            /* Parchment — 15.4:1 */
+  --va-text-muted: #BEB9AF;      /* Ash — 8.9:1 */
+  --va-primary: #A9C9B2;         /* Gallery Green L — 9.6:1 */
+  --va-on-primary: #191B19;
+  --va-secondary: #B3C8DB;       /* Slate L — 10.1:1 */
+  --va-accent: #E0A77E;          /* Sienna L — 8.3:1 */
+  --va-border: #3A3E37;
+  --va-border-control: #767C70;  /* 4.0:1 on background, 3.5:1 on surface */
+  --va-focus: #A9C9B2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --va-duration-fast: 0ms; --va-duration-base: 0ms; }
+}
