@@ -43,35 +43,23 @@ The identity should feel like **a fine-art museum, a respected publishing house 
 
 ## 2. Selected logo concept and rationale
 
-### The Opened Canvas
+### The Open Canvas
 
-> A Roman capital **V** cut through a painting panel: the word opens the picture.
+> A canvas left open at one corner, holding a single typeset line. The composition is never closed.
 
 ![Symbol](../../assets/branding/logo/verbumart-symbol-light.svg)
 
-The symbol is a portrait panel in the proportion of an easel painting. A V-shaped slit cuts down through its top edge, so the letter is formed from negative space. The panel stays whole, and the V is what breaks into it.
+The symbol is a rounded square frame (the canvas, the poster, the screen) with its top-right corner removed. Inside, one heavy bar sits on the lower-left margin. That bar is a line of type, a caption, the quotation set into the picture.
 
-- **Word.** The V carries classical thick–thin stroke contrast (28 : 16 units), the stress of Roman inscriptional capitals. It reads first as a letter.
-- **Art.** The panel reads as a canvas, a framed picture or a poster, the thing VerbumArt produces.
-- **Composition.** All slit edges run on one 3 : 1 slope, and the centre wedge keeps the outline a clean rectangle. Turned 180°, the mark becomes a Λ that recalls the A in *Art*. That reading is a bonus and is not needed.
-- **Practicality.** One path, one colour, 13 anchors and no strokes, gradients or text. It survives 16 px, one-colour printing, embroidery and an app-icon mask.
+- **Art.** The frame is the canvas every VerbumArt poster is composed on.
+- **Word.** The bar is the typeset line: the verified quotation placed in its region of the layout.
+- **Composition.** One weight, 24 units, governs everything: frame, line, margins and gaps. The line sits one weight in from the inner edges and stops exactly where the frame opens, so the opening and the text are tied by one vertical axis.
+- **Openness.** The missing corner reads as an open canvas, an open-source project and a workflow that stays editable. It also removes the "closed box" look of generic image icons.
+- **Practicality.** It is built from geometric primitives only: one weight, two radii (36 outer and 12 inner) and no strokes, gradients or text. It works as an app icon, in one colour and reversed, with a heavier small-size cut for 16 px.
 
-**Why it was chosen** (scored 1–5 on each criterion, equal weights, per the skill's evaluation and the master plan's Phase 0 criteria):
+**Selection.** The maintainer chose this direction on 10 December 2026 after reviewing the three concepts. It closes the master plan's requirement to record selection with the maintainer. My original scoring had ranked Concept C first (see [§15](#15-concept-exploration-record)). The maintainer preferred B's modern-software character and app-icon strength, and B was then refined to fix the issues the scoring had found.
 
-| Criterion | A · Interpunct | B · Open Canvas | **C · Opened Canvas** |
-|---|---|---|---|
-| Idea clarity | 4 | 3 | **5** |
-| Distinction | 2 | 2 | **4** |
-| Relevance (word + art + composition) | 3 | 3 | **5** |
-| Simplicity | 4 | 4 | **5** |
-| 16 px legibility | 2 | 3 | **4** |
-| **Total / 25** | 15 | 15 | **23** |
-
-The full exploration is recorded in [§15](#15-concept-exploration-record).
-
-**Wordmark.** "VerbumArt" in Source Serif 4 SemiBold with tracking of −6/1000 em, converted to outlines. The camel-case A marks where the two words meet without adding a separator. The serif pairs the classical letter in the symbol with an editorial voice.
-
-**Selection record.** The concept was selected on 10 December 2026 under the maintainer's Phase 0 brief, which delegated the choice to the strongest-scoring direction. The master plan asks for selection to be recorded *with the maintainer*. Maintainer confirmation of this record is the remaining sign-off item ([§16](#16-quality-assurance-record-and-open-items)).
+**Wordmark.** "VerbumArt" in Source Sans 3 SemiBold with tracking of −8/1000 em, converted to outlines. The humanist sans matches the symbol's geometric, software-forward voice. The camel-case A marks where *Verbum* and *Art* meet. Editorial character comes from Source Serif 4 in headlines and quotations (§6), not from the logo.
 
 ## 3. Logo variations and usage
 
@@ -89,23 +77,23 @@ The full exploration is recorded in [§15](#15-concept-exploration-record).
 | `black` | `#000000` | `#000000` | One-colour print, fax, engraving, stamps |
 | `white` | `#FFFFFF` | `#FFFFFF` | Photography, Gallery Green and other dark fills |
 
-**Lockup geometry.** In the horizontal lockup the symbol is 208 units tall. The wordmark cap height is 0.44 × the symbol height, centred on the symbol's middle, and the gap between them is 1.5 *x*. In the stacked lockup the wordmark cap height is 0.36 × the symbol height, with the same 1.5 *x* gap. Never rebuild lockups by hand. Use the supplied files.
+**Lockup geometry.** In the horizontal lockup the symbol is 184 units square. The wordmark cap height is 0.40 × the symbol height, centred on the symbol's middle, and the gap between them is 1.5 *x*. In the stacked lockup the wordmark cap height is 0.30 × the symbol height, with the same 1.5 *x* gap. Never rebuild lockups by hand. Use the supplied files.
 
-**Small-size cut.** Below 24 px, use the favicon geometry (`icons/favicon.svg`): slit widths 32 : 24 and a 16-unit apex, so the thin stroke and apex stay open.
+**Small-size cut.** At 24 px and below, use the favicon geometry (`icons/favicon.svg`): weight 32 instead of 24, a larger corner opening and a shorter line, so the counters stay open on a pixel grid.
 
 ## 4. Clear space and minimum size
 
-**Unit *x*** = the width of the V's thick stroke (28 units, or 13.5 % of symbol height).
+**Unit *x*** = the symbol's line weight (24 units, or 13 % of symbol height).
 
 - **Clear space:** keep at least **2 *x*** of empty space on all sides of every lockup and of the symbol. No text, edge or other logo may enter it.
-- **App icons:** the supplied icons already include padding. The symbol occupies 56 % of the tile height and 46 % in the maskable icon.
+- **App icons:** the supplied icons already include padding. The symbol occupies 54 % of the tile height and 44 % in the maskable icon.
 
 | Asset | Minimum digital | Minimum print |
 |---|---|---|
-| Horizontal lockup | 120 px wide (symbol ≈ 26 px tall) | 30 mm wide |
+| Horizontal lockup | 120 px wide (symbol ≈ 24 px tall) | 30 mm wide |
 | Stacked lockup | 72 px wide | 18 mm wide |
-| Symbol, standard cut | 24 px tall | 6 mm tall |
-| Symbol, small cut (favicon) | 16 px tall | 4 mm tall |
+| Symbol, standard cut | 32 px | 8 mm |
+| Symbol, small cut (favicon) | 16 px | 4 mm |
 | Wordmark alone | 88 px wide | 22 mm wide |
 
 ## 5. Colour palette
@@ -190,7 +178,7 @@ They are siblings in one superfamily: the same proportions, related details and 
 
 **Layout and grid.** A 12-column grid with 24 px gutters on desktop, 4 columns with 16 px gutters below 640 px, and 24 px outer margins on mobile. Use generous margins, the way a printed page would, and asymmetric editorial layouts where content allows. Running text stays within 72 characters.
 
-**Shape language.** Rectilinear, after the panel and the page: radius 4 px for controls and chips (pill chips 999 px), 8 px for cards and dialogs, and 12 px for large media containers. Artwork thumbnails keep square corners, because paintings are not rounded.
+**Shape language.** Taken from the symbol: straight runs with softened corners, one consistent weight, and deliberate openings. Use radius 4 px for controls and chips (pill chips 999 px), 8 px for cards and dialogs, and 12 px for large media containers. Artwork thumbnails keep square corners, because paintings are not rounded. A frame-with-open-corner device can mark empty states and drop zones, but never as decoration around artwork.
 
 **Iconography.** Use an outlined icon set with a 1.5 px stroke at 24 px, square caps, and mitre or round joins applied consistently. Lucide fits (ISC license, already standard with shadcn/ui). Icons are functional, not decorative. Never use sparkle, magic-wand, robot or brain icons for AI features. Label them by what they do ("Suggest themes", "Rank artwork").
 
@@ -198,7 +186,7 @@ They are siblings in one superfamily: the same proportions, related details and 
 
 **Cards.** Paper surface, 1 px Rule border, 8 px radius, 16–24 px padding, no shadow. A quotation card shows the quote (serif italic), the citation (sans, muted) and status chips. Status chip colours: verified (Gallery Green), needs action (Sienna), review or info (Slate), failed (`#B3261E` light / `#F2B8B5` dark, both ≥ 4.5 : 1).
 
-**Motion.** Quiet and functional: 120 ms for hover and press, 180 ms for panels and dialogs, easing `cubic-bezier(0.2, 0, 0, 1)`. Use fades and short slides of 8 px or less. No bouncing, parallax or looping animation. Respect `prefers-reduced-motion` by removing movement and keeping opacity changes. Signature motion (optional): the V slit draws downward from the top edge in about 400 ms, for splash or empty states only.
+**Motion.** Quiet and functional: 120 ms for hover and press, 180 ms for panels and dialogs, easing `cubic-bezier(0.2, 0, 0, 1)`. Use fades and short slides of 8 px or less. No bouncing, parallax or looping animation. Respect `prefers-reduced-motion` by removing movement and keeping opacity changes. Signature motion (optional): the frame draws around from the opening, then the type line slides in from the left, in about 400 ms total. Use it for splash or empty states only.
 
 **Editorial composition.** Treat each screen like a page. Set one clear focal point per view, align to a baseline rhythm in 8 px steps, put citations directly beneath what they cite, and leave deliberate negative space around artwork.
 
@@ -209,11 +197,11 @@ They are siblings in one superfamily: the same proportions, related details and 
 Do not:
 
 - stretch, squash, skew, rotate or flip the mark;
-- recolour it outside the four approved modes, or fill the V slit with another colour;
+- recolour it outside the four approved modes, close the open corner, or add, move or resize the type line;
 - outline it, or add shadows, glows, gradients, bevels or textures;
 - place it on low-contrast backgrounds or busy areas of a painting;
 - rearrange, resize or re-space the symbol and wordmark, or retype the wordmark in a live font;
-- crop the symbol or let it bleed off an edge, *except* in large brand-graphic compositions such as the social preview, where it is used as a supergraphic and the full logo also appears;
+- crop the symbol or let it bleed off an edge, *except* in large brand-graphic compositions where it is used as a supergraphic and the full logo also appears;
 - put the VerbumArt logo on a workspace's published posters unless that workspace explicitly opts in.
 
 ## 10. Accessibility
@@ -252,12 +240,12 @@ assets/branding/
     logo-concepts.png      the three explored directions (greyscale)
     logo-tests.png         scale ladder, pixel, background, treatment and shelf tests
     logo-misuse.png
-    concepts/              concept A–C study SVGs (exploration record, not for use)
+    concepts/              concept A–C study SVGs; b-*-v1 = first B study (exploration record, not for use)
 ```
 
 The naming follows the master plan convention `verbumart-{lockup}-{mode}.{ext}`, where `light` and `dark` name the background each file is made for. Phase 0 suggested names map as follows: primary → `horizontal`, secondary → `stacked`, symbol → `symbol`, light/dark/monochrome → the modes above.
 
-**Licences and provenance.** The logo geometry is original work drawn for VerbumArt. The wordmark outlines derive from Source Serif 4 SemiBold (SIL OFL 1.1). The OFL permits use in logos and the outlines carry no font-software restriction. No font files are committed in Phase 0. No third-party images, icons or stock assets are used in any brand file. Project licensing for these assets is to be formalised with the code licence in Phase 11 (MASTER_PLAN §10).
+**Licences and provenance.** The logo geometry is original work drawn for VerbumArt. The wordmark outlines derive from Source Sans 3 SemiBold (SIL OFL 1.1). The OFL permits use in logos and the outlines carry no font-software restriction. No font files are committed in Phase 0. No third-party images, icons or stock assets are used in any brand file. Project licensing for these assets is to be formalised with the code licence in Phase 11 (MASTER_PLAN §10).
 
 ## 12. Application integration
 
@@ -319,37 +307,41 @@ It names the evidence ("verified"), the material ("words", "art") and the craft 
 
 **Word map.** *word, verse, citation, edition, margin, page, letter, type, ink* × *canvas, panel, frame, painting, museum, gallery, easel, composition* × *precision, pipeline, grid*. The intersections that held: a letter inside a canvas, a page margin, a frame corner, a line of type set in a picture.
 
-**Longlist (11 one-line concepts).** (1) Serif wordmark with an inscriptional interpunct; (2) a V built from a page's margin canon; (3) an open canvas holding a typeset line; (4) a quotation mark built from frame corners; (5) a V from two mitred frame corners; (6) a diptych whose gap forms a V; (7) a VA ligature as a diamond; (8) a frame with a quote mark cut out; (9) a golden-section rectangle with a text line; (10) a printer's-colophon roundel with a V; (11) a V cut through a painting panel. Shortlisted: 1, 3 and 6 (revised into 11). Concepts 4 and 8 were dropped as quotation-mark clichés, 7 was dropped because it reads as a generic diamond, and 10 was dropped as too heraldic for a software product.
+**Longlist (11 one-line concepts).** (1) Serif wordmark with an inscriptional interpunct; (2) a V built from a page's margin canon; (3) an open canvas holding a typeset line; (4) a quotation mark built from frame corners; (5) a V from two mitred frame corners; (6) a diptych whose gap forms a V; (7) a VA ligature as a diamond; (8) a frame with a quote mark cut out; (9) a golden-section rectangle with a text line; (10) a printer's-colophon roundel with a V; (11) a V cut through a painting panel. Shortlisted: 1, 3 and 6 (6 revised into 11). Concepts 4 and 8 were dropped as quotation-mark clichés, 7 was dropped because it reads as a generic diamond, and 10 was dropped as too heraldic for a software product.
 
-| | Concept | Idea | Outcome |
-|---|---|---|---|
-| **A** · Classical Editorial | *Interpunct* | An inscriptional V paired with the triangular word divider of Roman inscriptions | Refined and literate, but the V is a font glyph rather than an ownable drawing, the interpunct disappears below 32 px, and serif-V marks are common in publishing. |
-| **B** · Modern Artistic Technology | *Open Canvas* | An open rounded frame holding a line of type, with an "artwork" square escaping the corner | Strong app-icon presence, but it reads as a generic image or caption UI icon, and the test sheet showed an unintended **face** (dot + bar) at small sizes. |
-| **C** · Art & Typography Fusion | *Opened Canvas* | A Roman V cut through a painting panel | **Selected.** One idea, word and art in one form, square silhouette, readable at 16 px. |
+| | Concept | Idea | Score / 25 | Outcome |
+|---|---|---|---|---|
+| **A** · Classical Editorial | *Interpunct* | An inscriptional V paired with the triangular word divider of Roman inscriptions | 15 | Refined and literate, but the V is a font glyph rather than an ownable drawing, the interpunct disappears below 32 px, and serif-V marks are common in publishing. |
+| **B** · Modern Artistic Technology | *Open Canvas* | A canvas open at one corner, holding a typeset line | 15 → refined | **Selected by the maintainer.** The first study had two flaws: its dot and bar read as a **face** at small sizes, and its wide opening read as a "G". Both were fixed in refinement (below). |
+| **C** · Art & Typography Fusion | *Opened Canvas* | A Roman V cut through a painting panel | 23 | Highest initial score and recommended first. Kept as a documented alternative in `previews/concepts/`. |
 
-**Refinement passes on C.**
+Scoring criteria (1–5 each, equal weights): idea clarity, distinction, relevance, simplicity and 16 px legibility. The initial scores were A 4/2/3/4/2, B 3/2/3/4/3 and C 5/4/5/5/4.
 
-1. *Diptych v1*: two trapezoid panels with a V-shaped gap. **Failed the letter test.** The solid shapes read as an "M", not a V.
-2. *Inscribed panel*: a V-shaped hole fully inside a tile. It read as a V, but generically, like "a V in a square". A framed diptych read as a ▼.
-3. *Opened canvas*: the slit runs through the top edge, and the centre wedge keeps the silhouette rectangular, so it reads as a V at 16 px. Edges were snapped to a single 3 : 1 slope, the arms kept classical thick–thin contrast, and a separate small-size cut was drawn for favicons.
+**Refinement passes on B.**
 
-**Similarity check (preliminary).** A web search for "VerbumArt" and "Verbum Art" found no identical name in the software or poster space. It did find nearby marks: **ARTVERBIUM** (a US trademark for marketing and brand services in the art and cultural sectors), **VERUS ART** (art reproductions) and unrelated "Verbum" businesses. The logo-design library shelf test (1,400+ marks) found no close visual match. **This is not clearance.** A professional trademark search (USPTO, EUIPO, IPOPHL) and a reverse-image search are recommended before any commercial registration.
+1. *v1 (concept study)*: a rounded frame open from mid-top to mid-right, a bar, and a small "artwork" square inside the corner. At small sizes the square and bar formed **eyes and a mouth**.
+2. *v2*: dropped the square, then tried two type lines, a line escaping through the opening, and a lifted corner tile. Every version with a long opening read as a **G** or an **E**. The two-line version also collapsed at 16 px.
+3. *v3 (final)*: the opening was reduced to the corner itself, 48 units from the corner along each edge. The line was set one weight in from the inner margins and ends on the opening's axis. Every element shares the 24-unit weight. This removed both unintended readings. A heavier 32-unit small cut was drawn for 16–24 px.
+
+**What B's selection changes.** Distinction is B's main risk. Rounded open frames are a common interface motif, so the identity leans on the strict proportions, the line-meets-opening rule, Gallery Green and the editorial serif around it. Keep these consistent rather than adding decoration.
+
+**Similarity check (preliminary).** A web search for "VerbumArt" and "Verbum Art" found no identical name in the software or poster space. It did find nearby marks: **ARTVERBIUM** (a US trademark for marketing and brand services in the art and cultural sectors), **VERUS ART** (art reproductions) and unrelated "Verbum" businesses. The logo-design library search found no close visual match for the final mark, though open-frame and caption motifs are common in interface iconography. **This is not clearance.** A professional trademark search (USPTO, EUIPO, IPOPHL) and a reverse-image search are recommended before any commercial registration.
 
 ## 16. Quality assurance record and open items
 
-**Checks run (10 Dec 2026):**
+**Checks run (10 Dec 2026, final Open Canvas assets):**
 
-- `svg_audit.py`: symbol 100/100, favicon 99/100, app icon 100/100. Lockups scored 89/100. The only warning is a 0.6° near-vertical edge inside the Source Serif glyph outlines, which is the typeface's own design and is expected for type.
-- All 20 production SVGs and the 6 concept studies parse as XML and have correct `viewBox` dimensions. The production files contain no `<text>`, rasters, filters, masks, gradients or strokes. The only stroke is in the concept B study.
-- The scale ladder at 16–256 px, the pixel test at 16/32/48 px on white and near-black, the squint test, one-colour, reversed, mirrored and rotated views, app-icon, browser-tab, header and avatar contexts, and the shelf test against four exemplary library marks are recorded in `previews/logo-tests.png`.
+- `svg_audit.py`: symbol 100/100, favicon 99/100, app icon 100/100. Lockups scored 90/100. The only warnings are near-miss angles on the diagonals of the V and A in the Source Sans glyph outlines, which are the typeface's own design and expected for type.
+- All 20 production SVGs and the concept studies parse as XML and have correct `viewBox` dimensions. The production files contain no `<text>`, rasters, filters, masks, gradients or strokes. The only stroke is in the B v1 study.
+- The scale ladder at 16–256 px, the pixel test at 16/32/48 px on white and near-black, the squint test, one-colour, reversed, mirrored and rotated views, app-icon, browser-tab, header and avatar contexts, and the shelf test against four exemplary library marks are recorded in `previews/logo-tests.png`. The standard cut softens at 16 px, so the small cut is used for every favicon raster.
 - Rasters were opened and checked at their exact sizes. `favicon.ico` contains 16/32/48.
 - Contrast was computed for every semantic token pair (§5, §10).
 - The font licences were verified: Source Serif 4 and Source Sans 3 are SIL OFL 1.1 (Adobe), per the package licence files.
 
 **Open items:**
 
-- [ ] Maintainer confirms the concept selection record (§2) to close Phase 0.
-- [ ] Professional trademark and reverse-image search before commercial registration.
+- [x] Maintainer selected the concept (Open Canvas, 10 Dec 2026).
+- [ ] Professional trademark and reverse-image search before commercial registration. Rounded open-frame marks are common, so check the symbol as well as the name.
 - [ ] Match Pantone and CMYK values against a physical swatch before print.
 - [ ] Phase 1 wires the favicon, app icons, OG image, fonts and tokens into the Next.js app (§12).
 - [ ] The README now uses the new tagline. MASTER_PLAN.md keeps its header line "Create. Curate. Publish. Automatically." until the maintainer adopts the change.

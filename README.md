@@ -17,7 +17,7 @@ VerbumArt is in architectural planning. This repository contains the [master pla
 
 ## Brand
 
-Phase 0 established the platform identity: the *Opened Canvas* symbol (a Roman V cut through a painting panel), the colour and type system, and production logo, icon and social assets. See the [brand guidelines](docs/branding/BRAND_GUIDELINES.md) and [`assets/branding/`](assets/branding/). Workspace posters use their own branding, so the pilot workspace's identity is separate from VerbumArt's.
+Phase 0 established the platform identity: the *Open Canvas* symbol (a canvas left open at one corner, holding a single typeset line), the colour and type system, and production logo, icon and social assets. See the [brand guidelines](docs/branding/BRAND_GUIDELINES.md) and [`assets/branding/`](assets/branding/). Workspace posters use their own branding, so the pilot workspace's identity is separate from VerbumArt's.
 
 ## Planned workflow
 
