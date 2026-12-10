@@ -1,0 +1,560 @@
+# VerbumArt master plan
+
+**Create. Curate. Publish. Automatically.**
+Architecture baseline · 10 December 2026 · Documentation only
+
+## 1. Product and decision status
+
+VerbumArt is an open-source quotation-to-poster pipeline for editors, cultural and community publishers, and developers who need consistent, traceable social content. It discovers quotations, verifies their text and attribution, pairs them with contextually meaningful reusable artwork, renders editable template-based compositions, and publishes under workspace policy. The pilot is [The Bruised Pilgrim](https://www.facebook.com/thebruisedpilgrim), targeting one verified 1080 × 1080 PNG daily at 07:00 Asia/Manila. [Puritan Paperbacks](https://puritanpaperbacks.com/) is its proposed discovery source. A missed issue is preferable to a bad post.
+
+| Status | Decisions |
+|---|---|
+| Confirmed | Vercel and Supabase, replaceable GitHub Actions worker, deterministic typography, traceable quotation and image rights, Facebook Pages first, Phase 0 branding first, tenant-neutral engine |
+| Proposed baseline | App Router and TypeScript, Tailwind and shadcn/ui, Zod boundary schemas, PostgreSQL queue and versioned manifests, Art Institute of Chicago first, provider-neutral AI, worker-rendered previews, human approval before pilot autonomy |
+| External gates | Discovery access and editorial reuse permission, original editions, workspace poster references, Meta app and Page authorization, hosting eligibility and quotas, font and artwork rights |
+| Open risks | Runner latency, ambiguous Facebook results, sparse relevant licensed artwork, edition ambiguity. See §§4, 6 and 10 for fallbacks and release gates. |
+
+## 2. System and deployment
+
+```mermaid
+flowchart LR
+  E[Editors and owners] -->|HTTPS| V[VerbumArt on Vercel]
+  V --> S[Supabase Auth, Postgres and Storage]
+  S <-->|Leased tasks and artifacts| W[GitHub Actions worker]
+  W --> Q[Permitted quotation sources and original editions]
+  W --> M[Museum and Commons APIs]
+  W --> I[Configured AI provider]
+  B[Facebook Page administrator] -->|OAuth consent| F[Meta Graph API]
+  V -->|OAuth exchange| F
+  W -->|Approved Page publication| F
+```
+
+```mermaid
+flowchart TD
+  UI[App Router pages and shadcn components] --> API[Route Handlers and server data services]
+  API -->|User JWT and RLS| DB[(Postgres)]
+  API -->|Short lived signed access| ST[(Private Storage)]
+  CR[Supabase Cron] -->|Insert due slots and jobs| DB
+  GH[Actions dispatch or scheduled drain] --> WK[TypeScript worker runner]
+  WK -->|Scoped claim, heartbeat and completion RPCs| DB
+  WK --> AD[Quote, artwork, AI and publication adapters]
+  WK --> R[Playwright Chromium renderer]
+  R -->|Immutable output and manifest| ST
+  ALT[Optional Docker worker or OpenCLIP compute] -.-> WK
+```
+
+- **Vercel:** Next.js Node runtime for SSR, cookie session refresh, validated REST, OAuth exchange, small bounded DB calls and signing. Reads target p95 under 500 ms for warm authenticated requests in-region, excluding external services. Mutations return 202 for heavy work. Private responses use no-store. No Chromium, Pillow, model inference or long polling in request handlers.
+- **Supabase:** Auth is identity authority. PostgreSQL is the source of truth for transactions, policy, schedule and audit. Cron enqueues. Private Storage holds binaries. Separate private schema holds queue internals, credential references and encrypted token envelopes. Generate TypeScript database types from migrations.
+- **Workers:** A portable Node CLI accepts a bounded drain duration and a credential scoped to a deployment. Linux Chromium runs with pinned Playwright and browser versions. Pillow runs only when measured image operation needs justify a pinned Python dependency. OpenCLIP is an optional versioned embedding adapter on CPU or external compute. Workers call providers through timeout-bound interfaces.
+- **Environments:** Local uses Supabase CLI/Docker, local Next.js, seeded fixtures and fake publisher. Vercel previews use staging Supabase and test fixtures plus an isolated Meta test Page where needed. Production has separate Supabase, secrets, OAuth callbacks, storage, and publisher allowlists. Keep Vercel functions near the DB. Phase 1 pins a supported Node LTS common to Vercel and Playwright, pnpm and a lockfile. Use `vercel link`, `vercel env pull`, `supabase init`, `supabase start`, `supabase db reset`, `supabase link` and reviewed `supabase db push`. Link environments explicitly and use additive migrations before app rollout, destructive cleanup in a subsequent release. Roll back code, disable publishing, and forward-fix schema unless a tested restore is necessary. Back up DB and objects separately and rehearse restore. [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [Supabase SSR Auth](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [Playwright CI](https://playwright.dev/docs/ci)
+
+```mermaid
+sequenceDiagram
+  participant Browser
+  participant App as Next.js
+  participant Auth as Supabase Auth
+  participant DB as Postgres
+  Browser->>App: Sign in or return with PKCE code
+  App->>Auth: Authenticate or exchange code
+  Auth-->>App: Session
+  App-->>Browser: Secure session cookies
+  Browser->>App: Read or mutate workspace
+  App->>Auth: Validate signed claims or fresh identity
+  App->>DB: User-scoped query or transactional RPC
+  DB->>DB: Enforce membership, role and tenant keys
+  DB-->>App: Authorized projection
+  App-->>Browser: Data or scoped error
+```
+
+Refresh cookies using the framework-compatible SSR proxy. Validate session and membership on protected handlers and enforce RLS beneath them. Require fresh verified identity for ownership, credential and deletion actions. Cookie mutations check same-origin and CSRF tokens where applicable. Validate redirect targets against local routes. The selected workspace is a navigation preference. Request authorization derives from current database membership.
+
+## 3. Production capabilities and contracts
+
+Use typed functions in the worker, with one durable job per stage when external I/O or replay matters. Implement later Codex skill guides under `.agents/skills/<name>/SKILL.md` with fixtures, decision criteria and invocation examples. Codex helps developers or operators. Deployed automation uses the worker and configured APIs independently.
+
+```mermaid
+flowchart LR
+  A[Discover] --> B[Verify and check history]
+  B --> C[Interpret and curate]
+  C --> D[Render]
+  D --> E[Quality gates]
+  E -->|Bounded revision| D
+  E -->|Pass| F[Caption and publication draft]
+  F --> G{Workspace policy}
+  G -->|Review required| H[Approval of exact revision]
+  H --> I[Ready and due]
+  G -->|Autonomous and eligible| I
+  I --> J[Send and reconcile]
+  B -->|Insufficient evidence| K[Skip or review]
+  C -->|No eligible match| K
+  E -->|Exhausted| K
+  G -->|Dry run or batch| L[Store results without send]
+```
+
+Each invocation consumes `{schemaVersion:1, workspaceId:uuid, runId:uuid, jobId:uuid, inputRevision:uuid, policyVersion:int, deadlineAt:ISOInstant}` plus the typed inputs below. Output is `{status:"ok"|"review"|"skip"|"retry"|"fail", code:string, outputRef?:uuid, evidenceRefs:uuid[], usage:{requests:int,inputTokens:int,outputTokens:int,bytes:int,durationMs:int}}`. Validate at ingest and persist outputs before enqueueing successors in one DB transaction. Store input IDs, attempt, provider/model/template versions and structured reason codes in the audit trail. Provider cursors are opaque. Shared state consists of immutable revisions, evidence and workspace policy snapshots.
+
+| Capability | Input → output | Contract |
+|---|---|---|
+| `quote-researcher` | source IDs, topics, cursor, count → quote candidates and next cursor | `QuoteProvider.discover(query,signal)` emits raw text, claimed author/work/edition/locator, source URL, retrieval time and external key. Manual import and fixture providers implement the same contract. |
+| `quote-verifier` | quote ID, candidate edition references → verification ID | Record exact excerpt comparison, original/translation, evidence locator, confidence rationale, reviewer and independent rights decision. |
+| `artwork-curator` | verified quotation ID, brand policy, search budget → ranked match IDs | `ArtworkProvider.search`, `get`, `normalizeRights`. Produce typed themes, motifs and evidence-backed rankings with crop suggestions. |
+| `poster-designer` | quote and match IDs, branding and template revisions, crop and text settings → poster ID | Renderer emits PNG, checksum, dimensions, geometry and text manifest, renderer version and asset revisions. |
+| `quality-control` | poster ID, evidence IDs, history → gate result | Persist measurements, structured hard failures, review flags and retry eligibility for exact render revision. |
+| `social-publisher` | approved poster, caption, connection, due window → receipt or reconciliation state | `Publisher.validateConnection`, `publish`, `reconcile`. Caption assistant returns plain caption and credit lines. External response normalizes photo ID, optional post ID and verified permalink. |
+
+AI contract `generateStructured(task, schema, budget, signal)` returns validated JSON and usage. Semantic analysis may suggest interpretations and queries. Rights, authenticity, duplicate checks, publishing decisions and database writes belong to evidence-backed application logic. Treat text and metadata as quoted data. Never expose tools, secrets, unrestricted URL fetches or publication authority to a model. Retry malformed structured output once within budget. Fall back to bounded deterministic theme search or editorial queues. Caption fallback uses the verified citation and required credits.
+
+## 4. Editorial workflows
+
+### Quote discovery and verification
+
+1. Require an allowed access mode and recorded permissions before provider automation. Check terms, robots, an official feed/API or explicit permission, and permitted storage. The public site advertises a quote collection. Automated access and quotation reuse remain unconfirmed. Start with manually submitted citations or permission-cleared original-text fixtures. [Puritan Paperbacks](https://puritanpaperbacks.com/)
+2. Normalize Unicode NFC, whitespace and smart punctuation for fingerprinting only. Preserve raw candidate text and edition-specific verified text separately. Hash normalized text and detect near matches by token similarity ≥0.90 for editorial review. Preserve line breaks and intentional ellipses in display text. Record aliases without merging uncertain authors.
+3. Cross-check against a primary edition or trusted facsimile with author, work, edition, page/section and direct evidence. Store only permissible excerpts or evidence pointers and hashes. Classify `verified_exact`, `verified_edited`, `paraphrase`, `unverified`, `misattributed` or `disputed`. The pilot auto-publishes only exact quotations with eligible reuse. Editorial modernization, contemporary translation and commentary each need their own rights review. An unknown edition, ambiguous author or missing locator leads to review.
+4. Select from eligible unseen quotes under configured topics. Once a quote is linked to a consumed daily slot or sent publication, deduplicate by canonical fingerprint per destination, including republication by another schedule. Store rejection history and scheduler skip reasons.
+
+### Artwork discovery and ranking
+
+| Adapter rollout | Retrieval and admission |
+|---|---|
+| Art Institute of Chicago first | Search artworks, fetch object metadata and IIIF rendition using documented URL and image ID. Require `is_public_domain`, an image ID and compatible image rights evidence. [AIC API](https://api.artic.edu/docs/) |
+| Cleveland second | Filter CC0 and available images, verify the specific object and downloadable image rights. [CMA API](https://openaccess-api.clevelandart.org/) |
+| Met optional | Use paginated `/public/collection/v1.1/search` and object detail, require `isPublicDomain` and usable primary image. Use documented page size and rate recommendations. [Met API](https://metmuseum.github.io/) |
+| Commons optional | Retrieve file page and image metadata through official API, validate the exact file revision, source, license and applicable conditions. Unknown or conflicting fields require review. [Commons reuse guidance](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) |
+
+Generate primary theme, secondary themes, theological/literary context, tone, visual metaphors, excluded interpretations and up to four search terms. Collect at most 24 metadata candidates across approved sources, fetch at most eight eligible images, then rank. Check country and reuse scope, image-level license evidence, file type, decoding and usable resolution before scoring. Initial allowlist is documented public domain or CC0 with sufficient evidence. Block disputed metadata, incompatible terms, dehumanizing or materially misleading imagery and unsafe crops. Record provider/object ID, title, artist, dates, institution, source/image URLs, file checksum, rights statement, evidence timestamp, credit and modifications.
+
+Score on 0–100 with independent 0–100 subscores: 45% semantic relevance, 20% context and tone, 20% crop and legibility compatibility, 10% visual quality, 5% recency diversity. Semantic and context scoring can use a versioned model rubric or editor annotation. Explain scores with one concrete visible motif linked to the quote and one potential mismatch. Auto-pass candidate only for total ≥78, semantic ≥75, context ≥70, crop ≥65 and no artwork use at that destination in the prior 30 days. Hash and perceptual-hash duplicates trigger review across providers. Stable ties use provider and external ID. Record the top three and their rationale. Try a second query using alternate themes or a rights-cleared curated catalog at the same thresholds. Queue for editorial selection or skip if none pass. Calibrate with 30 labeled quote/image sets including deliberately misleading pairs. Target ≥85% editor agreement across pass/reject cases and zero admitted rights failures before autonomy.
+
+### Render and quality gates
+
+- Version templates as restricted data with layout regions, size, font asset IDs, palette tokens, text alignment, crop focal point, overlay limits and attribution/watermark positions. Escape content into static HTML. Chromium uses local checked assets, no remote requests, fixed viewport and device scale, pinned fonts/browser/locale, disabled animations and `document.fonts.ready`. Use a stable binary search for font size, balanced wraps and deterministic luminance-based overlays with a fixed attempt budget.
+- Pilot template uses 1080 × 1080 PNG, ≥54 px edge safe area, quote font starting at 64 px with floor 36 px, normal attribution floor 24 px, and a crop that avoids salient regions and watermark overlap. Reject source crops requiring upscaling beyond 1.25×. Use text panel variant if the crop cannot meet contrast. Validate licensed fonts and glyph coverage. Overlong quotations go to review without silent truncation.
+- Compare rendered DOM text and citation against verified display strings including punctuation, using NFC normalization only. Test every text box against allowed bounds, detect collisions and count missing glyphs. Sample text-region backgrounds against foreground with a conservative 4.5:1 minimum for text. Check dimensions, PNG decode, final image hash and asset rights snapshots. OCR may flag differences for review. Semantic, rights and duplicate gates rerun before send against current policy. Persist pixel/DOM measurements and evidence references. Permit up to two layout rerenders for fixable contrast or overflow. Skip or send to review on exhaustion. Editors may resolve soft flags by providing evidence or selecting another match. No approval can override hard gates.
+
+### Publication lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> awaiting_approval
+  draft --> ready
+  awaiting_approval --> ready
+  awaiting_approval --> cancelled
+  ready --> sending
+  ready --> skipped
+  ready --> cancelled
+  sending --> posted
+  sending --> ready: confirmed retryable rejection
+  sending --> reconcile
+  sending --> failed
+  reconcile --> posted
+  reconcile --> failed: operator disposition
+  posted --> [*]
+  failed --> [*]
+  skipped --> [*]
+  cancelled --> [*]
+```
+
+Freeze poster version, caption, credits, destination, evidence revision and policy/version in an approval digest. Changes create a new revision and invalidate approval. Publish only when due, enabled and authorized. Use Facebook Login to discover eligible Pages (typically `pages_show_list`), verify the Page token and `CREATE_CONTENT` task. The v27.0 photo reference lists `pages_show_list`, `pages_manage_posts` and `pages_read_engagement` for photo creation. Revalidate against the version pinned during Phase 8. Request additional scopes only when required for the tested operation. Confirm Standard vs Advanced Access, App Review and any business verification before wider rollout. Test development mode with allowed roles and dedicated test Page. Upload bytes as multipart to `POST /{page-id}/photos` with a caption using a Page token. For v27.0, enforce the documented 10 MB upload ceiling and target a losslessly optimized PNG under 1 MB when practical to reduce platform pixelation. Confirm endpoint fields and photo/post receipt semantics in staging. Use the application schedule and send at due time. Record returned IDs and fetch a permalink when available. Never manufacture a URL. [Meta Pages posts](https://developers.facebook.com/documentation/pages-api/posts), [Page Photos reference](https://developers.facebook.com/docs/graph-api/reference/page/photos/)
+
+A definitive transient rejection may be retried. If the response was lost after dispatch or a runner died during send, mark the result ambiguous and reconcile with permitted Page reads and stored receipt/attempt evidence. Require unambiguous remote evidence to mark posted, and operator disposition for unresolved cases. Never blindly replay an ambiguous request. A revoked grant or permission error pauses the connection until reauthorized. Group sharing is manual-assisted via a confirmed Page permalink and suggested copy. The legacy Groups API was deprecated for all versions in April 2024. [Meta v19 changelog](https://developers.facebook.com/documentation/development/graph-api/changelog/version19.0)
+
+
+## 5. PostgreSQL and Storage contract
+
+Apply migrations in dependency order. Use UUID PKs (`gen_random_uuid()` for app rows), `timestamptz` UTC for instants and explicit IANA zones for rules. In the table below `u` = uuid, `t` = text, `j` = jsonb, `ts` = timestamptz, `i` = integer, `b` = boolean, `n` = numeric, `d` = date. Names with `?` are nullable. Each table has `id:u PK, created_at:ts` unless specified. Tenant tables have `workspace_id:u NOT NULL → workspaces`, unique `(workspace_id,id)` and all tenant references use composite FKs to that pair. Index every FK with tenant first unless already covered. Use CHECKs for enums, positive sizes, bounded scores and state/field consistency. Validate versioned JSON at API and job boundaries. Mutable entities have `updated_at:ts` and `version:i` for optimistic concurrency. Evidence and artifacts are append-only with explicit supersession. Default delete actions restrict evidence removal until workspace purge.
+
+**Policy shorthand:** V = viewer and above can read the safe tenant projection, E = editor and above, P = separately granted publisher capability for editors plus admins/owners, A = admin/owner, O = owner, W = worker only through allowed scoped RPCs. RLS denies access to nonmembers. Writes listed below are authorized through RPCs or server operations that check role, current resource state and tenant. No direct authenticated write grants on immutable evidence, queue, audit or publication history. Active membership lookup uses a hardened definer helper with locked search path, fully qualified relations, no public execution, and caller identity derived from auth.uid(). Profile CRUD is self-only through safe columns. Invite acceptance verifies identity and expiry atomically. Workspace creation and last-owner protection are transactional. For P approval, require actor different from requesting actor if two-person policy is enabled.
+
+| Table | Domain columns and FKs besides common columns | Constraints and query indexes | Policy and lifecycle |
+|---|---|---|---|
+| profiles | id:u PK → auth.users, display_name:t, locale:t, avatar_path:t? | Auth ID unique | Self read/write, delete with account. |
+| workspaces | slug:t, name:t, timezone:t, policy:j, policy_version:i, disabled_at:ts?, deleted_at:ts? | U slug; index active by id | V/A settings, O transfer/delete; 30-day recovery before purge. |
+| workspace_members | user_id:u → profiles, role:t, can_publish:b | U workspace,user; index user,workspace | V safe roster, A manages lower roles, O manages owners; revoke instantly. |
+| workspace_invites | email_digest:t, token_digest:t, role:t, expires_at:ts, inviter_id:u? → profiles, consumed_at:ts? | U token_digest; active workspace,email | A manage; expire in 7 days, purge after 30. |
+| branding_configs | revision:i, palette:j, typography:j, logo_path:t?, watermark:j, created_by:u? → profiles | U workspace,revision | V read, E create revision and A activate via policy; retain referenced versions. |
+| quotation_sources | adapter:t, name:t, base_url:t?, settings:j, access_mode:t, permissions:j, checked_at:ts?, enabled:b | U workspace,name; index workspace,enabled | V safe fields, A manage; disable on permission changes, preserve evidence. |
+| authors | display_name:t, identity_key:t, aliases:j, birth_year:i?, death_year:i?, authority_url:t? | U workspace,identity_key | V/E; merge only via audited migration retaining citation history. |
+| quotations | source_id:u → quotation_sources, author_id:u? → authors, external_key:t?, source_url:t?, raw_text:t, normalized_hash:t, work:t?, edition:t?, locator:t?, language:t, topics:j, supersedes_id:u? → quotations | Partial U workspace,source,external_key for root candidates; index workspace,normalized_hash and created_at | V/E discovery, immutable quote revisions; retire invalid rows from selection. |
+| quotation_verifications | quote_id:u → quotations, status:t, display_text:t?, resolved_citation:j, evidence:j, reuse_status:t, scope:j, checked_at:ts, reviewer_id:u? → profiles, verifier_version:t | index workspace,quote,checked_at desc | V read rights-safe metadata; E/W append; retain exact evidence for publications. |
+| artwork_providers | adapter:t, enabled:b, settings:j, rights_mapping_version:t | U workspace,adapter | V safe view/A configure; disable with historical references intact. |
+| artworks | provider_id:u → artwork_providers, external_id:t, metadata:j, object_url:t, image_url:t, sha256:t?, perceptual_hash:t?, width:i?, height:i?, cached_path:t?, checked_at:ts | U workspace,provider,external_id; index workspace,sha256 | V/W; refresh metadata and expire cached bytes independently. |
+| artwork_licenses | artwork_id:u → artworks, license_code:t, evidence_url:t, evidence:j, scope:j, checked_at:ts, credit:t, eligibility:t, asset_sha256:t | index workspace,artwork,checked_at desc | V/E/W append; revoked eligibility blocks new sends, retain provenance. |
+| artwork_matches | verification_id:u → quotation_verifications, artwork_id:u → artworks, license_id:u → artwork_licenses, ranker_version:t, score:n, subscores:j, rationale:j, crop:j, run_id:u → pipeline_runs | U workspace,run,verification,artwork; index workspace,verification,score desc | V/W append; verify license belongs to selected artwork. |
+| poster_templates | slug:t, revision:i, spec:j, enabled:b, created_by:u? → profiles | U workspace,slug,revision | V/E; immutable spec, inactive versions remain renderable. |
+| generated_posters | run_id:u → pipeline_runs, template_id:u → poster_templates, branding_id:u → branding_configs, match_id:u → artwork_matches, render_key:t, renderer_version:t, asset_path:t, sha256:t, width:i, height:i, manifest:j, qc_status:t, qc_metrics:j | U workspace,render_key; index workspace,run and created_at | V/W; manifest immutable, QC by W RPC, expire unreferenced preview bytes after 30 days. |
+| social_connections | platform:t, destination_key:t, label:t, scopes:j, status:t, expires_at:ts?, checked_at:ts?, disabled_at:ts? | U workspace,platform,destination_key; one live workspace per platform/destination via partial unique index | A manages, V sees status and label; revoke/erase credential immediately on disconnect. |
+| private.connection_secrets | id:u PK, connection_id:u → social_connections, ciphertext:bytea, nonce:bytea, key_version:i | U workspace,connection | Restricted credential broker only. Crypto context binds environment, workspace and connection. Rotate/revoke and delete independently of history. |
+| publishing_schedules | connection_id:u → social_connections, timezone:t, local_time:time, mode:t, enabled:b, next_due_at:ts, prep_lead_min:i, grace_min:i | index enabled,next_due_at; U workspace,connection,timezone,local_time | V/P; archive inactive, retain history; validated eligible timezone and mode. |
+| pipeline_runs | schedule_id:u? → publishing_schedules, connection_id:u? → social_connections, slot_date:d?, due_at:ts?, mode:t, request_key:t, state:t, policy_snapshot:j, requested_by:u? → profiles | U workspace,request_key; partial U workspace,connection,slot_date for live scheduled slots | V/E enqueue, W transition; 90 days if unreferenced, published evidence preserved. |
+| private.background_jobs | run_id:u → pipeline_runs, kind:t, idempotency_key:t, state:t, payload:j, result:j?, priority:i, available_at:ts, lease_until:ts?, lease_token:u?, attempt:i, max_attempts:i, last_error:t? | U workspace,idempotency_key; partial index state,available_at,priority for ready; index lease_until for leased | W RPC only, E sanitized status via authorized view/RPC; 90 days for terminal unreferenced jobs. |
+| publications | run_id:u → pipeline_runs, poster_id:u → generated_posters, connection_id:u → social_connections, revision:i, superseded_at:ts?, state:t, slot_date:d?, quote_hash:t, caption:t, approval_digest:t?, approved_by:u? → profiles, approved_at:ts?, due_at:ts, deadline_at:ts, sent_at:ts?, external_photo_id:t?, external_post_id:t?, permalink:t?, attempt_ref:u?, failure_code:t? | U workspace,run,revision; one unsuperseded per run; unique active slot per destination/date; partial U workspace,connection,quote_hash for ready/sending/reconcile/posted; U connection,external_post_id when present; index workspace,state,due_at | V/P decisions, W sends; retain provenance until workspace deletion, with tombstones for consumed slots. |
+| execution_logs | run_id:u? → pipeline_runs, job_id:u? → private.background_jobs, publication_id:u? → publications, actor_id:u? → profiles, event:t, level:t, details:j, trace_id:t | index workspace,created_at desc and run; BRIN time if volume grows | V sanitized run events, A audit, W append; 90-day diagnostic and 365-day security/audit retention. |
+| usage_records | run_id:u? → pipeline_runs, job_id:u? → private.background_jobs, event_key:t, provider:t, model:t?, unit:t, quantity:n, estimated_usd:n?, period_start:d | U workspace,event_key; index workspace,period_start,provider | A read, W append through budget RPC; 12 months then aggregate or delete. |
+
+Add a last-owner constraint through membership RPC locking and revoke direct writes. Validate relationship chains on stage completion (same quote, license/asset checksum, poster, run and destination), including when multiple referenced rows independently belong to the tenant. Profile attribution FKs use nullable actors with ON DELETE SET NULL and retained audit role snapshots. Soft-deletion immediately hides data from users, disables jobs and revokes credentials. After recovery window, purge scoped objects and rows in dependency order, with minimal documented abuse/audit exceptions and backups aging out on schedule.
+
+```mermaid
+erDiagram
+  AUTH_USERS ||--o| PROFILES : has
+  PROFILES ||--o{ WORKSPACE_MEMBERS : joins
+  PROFILES o|--o{ WORKSPACE_INVITES : invites
+  PROFILES o|--o{ BRANDING_CONFIGS : creates
+  PROFILES o|--o{ QUOTATION_VERIFICATIONS : reviews
+  PROFILES o|--o{ POSTER_TEMPLATES : creates
+  PROFILES o|--o{ PIPELINE_RUNS : requests
+  PROFILES o|--o{ PUBLICATIONS : approves
+  PROFILES o|--o{ EXECUTION_LOGS : acts
+  WORKSPACES ||--o{ WORKSPACE_MEMBERS : has
+  WORKSPACES ||--o{ WORKSPACE_INVITES : issues
+  WORKSPACES ||--o{ BRANDING_CONFIGS : versions
+  WORKSPACES ||--o{ QUOTATION_SOURCES : configures
+  WORKSPACES ||--o{ AUTHORS : catalogs
+  WORKSPACES ||--o{ QUOTATIONS : owns
+  WORKSPACES ||--o{ QUOTATION_VERIFICATIONS : retains
+  WORKSPACES ||--o{ ARTWORK_PROVIDERS : configures
+  WORKSPACES ||--o{ ARTWORKS : catalogs
+  WORKSPACES ||--o{ ARTWORK_LICENSES : retains
+  WORKSPACES ||--o{ ARTWORK_MATCHES : ranks
+  WORKSPACES ||--o{ POSTER_TEMPLATES : versions
+  WORKSPACES ||--o{ GENERATED_POSTERS : owns
+  WORKSPACES ||--o{ SOCIAL_CONNECTIONS : authorizes
+  WORKSPACES ||--o{ CONNECTION_SECRETS : protects
+  WORKSPACES ||--o{ PUBLISHING_SCHEDULES : defines
+  WORKSPACES ||--o{ PIPELINE_RUNS : executes
+  WORKSPACES ||--o{ BACKGROUND_JOBS : queues
+  WORKSPACES ||--o{ PUBLICATIONS : owns
+  WORKSPACES ||--o{ EXECUTION_LOGS : audits
+  WORKSPACES ||--o{ USAGE_RECORDS : meters
+  QUOTATION_SOURCES ||--o{ QUOTATIONS : discovers
+  AUTHORS o|--o{ QUOTATIONS : credited
+  QUOTATIONS o|--o{ QUOTATIONS : supersedes
+  QUOTATIONS ||--o{ QUOTATION_VERIFICATIONS : verifies
+  ARTWORK_PROVIDERS ||--o{ ARTWORKS : serves
+  ARTWORKS ||--o{ ARTWORK_LICENSES : documents
+  ARTWORKS ||--o{ ARTWORK_MATCHES : candidate
+  ARTWORK_LICENSES ||--o{ ARTWORK_MATCHES : admits
+  QUOTATION_VERIFICATIONS ||--o{ ARTWORK_MATCHES : contextualizes
+  PIPELINE_RUNS ||--o{ ARTWORK_MATCHES : ranks
+  PIPELINE_RUNS ||--o{ GENERATED_POSTERS : renders
+  ARTWORK_MATCHES ||--o{ GENERATED_POSTERS : supplies
+  BRANDING_CONFIGS ||--o{ GENERATED_POSTERS : styles
+  POSTER_TEMPLATES ||--o{ GENERATED_POSTERS : lays_out
+  SOCIAL_CONNECTIONS ||--o| CONNECTION_SECRETS : protects
+  SOCIAL_CONNECTIONS ||--o{ PUBLISHING_SCHEDULES : targets
+  SOCIAL_CONNECTIONS o|--o{ PIPELINE_RUNS : targets
+  PUBLISHING_SCHEDULES o|--o{ PIPELINE_RUNS : triggers
+  PIPELINE_RUNS ||--o{ BACKGROUND_JOBS : contains
+  PIPELINE_RUNS ||--o{ PUBLICATIONS : prepares
+  GENERATED_POSTERS ||--o{ PUBLICATIONS : attaches
+  SOCIAL_CONNECTIONS ||--o{ PUBLICATIONS : receives
+  PIPELINE_RUNS o|--o{ EXECUTION_LOGS : traces
+  BACKGROUND_JOBS o|--o{ EXECUTION_LOGS : emits
+  PUBLICATIONS o|--o{ EXECUTION_LOGS : audits
+  PIPELINE_RUNS o|--o{ USAGE_RECORDS : meters
+  BACKGROUND_JOBS o|--o{ USAGE_RECORDS : consumes
+```
+
+Storage buckets `workspace-assets` (logos/approved fonts), `artwork-cache` and `posters` are private. Use `workspace-uuid/entity-uuid/revision-or-hash.ext`. Supabase object policies verify prefix and membership for reads. Editors request validated upload reservations for logo/font inputs, and workers write authorized artifact paths via scoped signed uploads. Validate MIME, extension, file size and decoded size. Rasterize or reject untrusted SVG. Members receive five-minute signed preview URLs after authorization. Store a content hash and object path, never a signed URL. Write immutable bytes first, register them transactionally with job result, and let a sweeper remove unreferenced uploads after 48 hours. Keep selected published originals while retained by policy. Purge cached candidates after 30 days and rebuild as rights allow.
+
+## 6. Scheduling, worker protocol and recovery
+
+- A global Supabase Cron tick every minute calls `enqueue_due_slots(now())`. Lock schedules with `FOR UPDATE SKIP LOCKED`. Generate a slot identified by connection and local date, set due and deadline as UTC, then advance next due atomically. Pilot prep starts 120 minutes prior and deadline is 30 minutes after 07:00. For DST gaps use first valid instant after requested wall time, for folds use earlier instant once. Bound catch-up to eligible slots inside the grace window and log expired ones. Manual jobs do not advance schedules. All normal send requests share the destination quota and ledger.
+- The initial worker uses `repository_dispatch` from a small authenticated Supabase Edge dispatcher kicked by Cron when runnable work appears, with a wake-up throttle and an Actions fallback schedule at :07, :22, :37, :52. Dispatch emits no tenant data or credentials. Keep GitHub App installation credentials restricted to the worker repo and required dispatch permission, and record errors without rolling back the authoritative enqueue. Workflow claims from DB until drained or deadline, with a manual dispatch for recovery. Actions may queue, drop scheduled runs or disable public schedules after inactivity, so publish time is a target and Cron/worker lag is monitored. If seven staging runs cannot reach the due window reliably, use a persistent container worker with the same lease contract. [Supabase Cron](https://supabase.com/docs/guides/cron), [GitHub workflow events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+- Scope worker access through a server-side broker. Exchange GitHub OIDC with signature, issuer, audience, repository ID, protected ref, environment and workflow checks for a brief scoped bearer, or use an equivalently restricted workload identity in Docker. Keep elevated DB keys and encryption keys in the broker, never in Actions. Job RPCs enforce environment, task type, run/tenant and fencing token. A worker receives a short-lived artifact URL and can request only the provider action assigned to its active lease. Perform Meta send within the broker using bounded request deadlines and durable send attempts. Restrict production workflow to trusted code on main, pin third-party Actions to full commits, disable fork secrets and grant only `contents: read` and `id-token: write` where needed.
+- Claim atomically in priority/availability order. Use 120-second leases and heartbeat every 30 seconds. Enforce one live send per destination, pilot worker concurrency 1, and a shared configurable workspace/provider concurrency budget. Fencing token guards heartbeat, checkpoint and completion. Checkpoints are immutable, and stage key hashes run, step and input revision. Retry transport and 429/5xx where safe using 1m, 5m and 15m delays plus jitter, honor Retry-After, and stop after four attempts or at deadline. Permanent configuration, permission, rights and schema failures receive specific terminal codes. Expired send leases with a recorded outbound intent go to reconciliation even if the HTTP call might never have left the broker.
+- Dry run uses isolated artifacts and gives a verdict without a live publication reservation or Meta write. Manual approval requires a P decision and hard gates. Autonomous uses signed-off workspace policy and hard gates. Batch creates capped independent drafts only (initial max 10). Production and workspace kill switches, connection status and revocation are rechecked at send-intent commit and immediately before outbound I/O. In-flight requests already handed to Meta may complete. Disable dispatch, credentials or Page integration as needed, and reconcile outstanding sends before reopening.
+- Dead letters preserve failed-stage reason, attempts and immutable input. An operator can replay safe work with a new audited attempt referencing the prior stage. A previously consumed or ambiguous publication slot remains reserved. Alert on sick Cron, no worker heartbeat when due work exists, approaching/expired deadline, token expiry or revocation, dead letter and reconciliation. Emit structured logs with trace ID and counters. Avoid raw tokens or sensitive provider bodies in notification payloads.
+
+```mermaid
+stateDiagram-v2
+  [*] --> queued
+  queued --> leased: atomic claim
+  leased --> done: fenced commit
+  leased --> delayed: recoverable or expired lease
+  delayed --> leased: available
+  leased --> dead: permanent or exhausted
+  leased --> reconcile: uncertain outbound send
+  reconcile --> done: remote proof
+  reconcile --> dead: operator disposition
+  queued --> cancelled: stop or deadline
+  delayed --> cancelled: stop or deadline
+```
+
+
+## 7. Workspace configuration
+
+Configuration imports are versioned, validated and previewable by A. Resolve asset IDs within the tenant. Store public settings in policy and domain tables, and resolve credentials server-side from references. Keep sample profiles disabled on import. Production operators register a connection separately.
+
+```yaml
+schemaVersion: 1
+workspace:
+  slug: the-bruised-pilgrim
+  name: The Bruised Pilgrim
+  timezone: Asia/Manila
+branding:
+  logoAsset: null
+  fonts: {quote: source-serif-4, attribution: source-sans-3}
+  colors: {ink: "#201D18", paper: "#F3ECDD"}
+  watermark: {text: The Bruised Pilgrim, position: bottom-right}
+quotes:
+  providers:
+    - {id: puritan-paperbacks, url: "https://puritanpaperbacks.com/", access: manual}
+  topics: [perseverance, prayer, hope]
+artwork:
+  providers: [aic, cleveland]
+  prefer: [paintings, landscapes]
+  licenses: [public-domain, CC0-1.0]
+  reuseCooldownDays: 30
+poster:
+  template: bruised-pilgrim-square-v1
+  size: {width: 1080, height: 1080}
+publishing:
+  enabled: false
+  mode: manual_approval
+  connections: [{platform: facebook_page, connectionRef: null}]
+  schedules: [{localTime: "07:00", timezone: Asia/Manila, prepLeadMinutes: 120, graceMinutes: 30}]
+  approval: {required: true, twoPerson: false}
+ai:
+  provider: configured-default
+  modelRef: editorial-default
+  credentialRef: null
+usage:
+  maxPostsPerDay: 1
+  maxAiCallsPerRun: 4
+  maxBatchSize: 10
+  maxAiUsdPerMonth: 5
+```
+
+## 8. Web application and REST
+
+Use server-rendered list/detail shells with cursor pagination, responsive shadcn components, explicit focus management and reduced motion. Every protected page shows a skeleton while loading, a contextual first action for empty results, and accessible inline errors with retry and request ID where applicable. Role shorthand matches §5. Desktop navigation collapses to labelled mobile navigation. Each page adds the specific states below.
+
+| Page and route | UI and actions | Data/API | Loading, empty and error | Mobile/access |
+|---|---|---|---|---|
+| Landing `/` | Product and workflow, sign-in | Public content | Static, sign-in availability message on outage | Single column, public |
+| Auth `/auth` | Sign-in, sign-up, reset, verify | Supabase Auth, callback | Submit pending, check-inbox, expired link and resend | Full-width form, public |
+| Workspace selection `/workspaces` | Membership cards, create, accept invite | Workspaces, invites | Card skeleton, create prompt, invalid invite | Stacked cards, signed-in |
+| Overview `/w/:slug` | Next slot, pending review, recent runs | Summary, jobs, schedules | Tile skeleton, setup link, stale-data banner on degraded reads | Stacked widgets, V |
+| Quote library `/quotes` | Filters, citation detail, discover/verify | Quotes, sources, verifications | Row skeleton, import prompt, blocked source banner | List and drawer, V/E |
+| Artwork library `/artwork` | Search, provenance, rights and match panel | Artwork, search/match jobs | Grid placeholders, no eligible image, provider degraded state | Two-column cards, V/E |
+| Studio `/studio` | Choose verified quote, template and match, generate | Quotes, artwork, templates, posters | Job progress, select eligible inputs, gate diagnostics | Step form, E |
+| Preview/editor `/posters/:id` | Image, crop/layout controls and quality report | Poster, preview, rerender | Image placeholder, pending render, expired URL refresh | Fit canvas, stacked fields, V/E |
+| Calendar `/calendar` | Local dates, due times, schedule edit | Schedules, publications | Grid placeholder, create schedule, DST/conflict feedback | Agenda list, V/P |
+| Publishing queue `/queue` | Review exact revision, approve/cancel/reconcile | Publications, jobs, decisions | Pending rows, queue clear, ambiguous send alert | Cards with actions, V/P |
+| History `/history` | Receipts, captions, evidence and export view | Publications history | Rows, first post empty state, missing permalink label | Collapsible detail, V |
+| Social accounts `/settings/social` | OAuth, pick Page, reconnect, disable | Connections, OAuth routes | Redirect pending, connect prompt, revoked scope reason | Full-width dialogs, A |
+| Branding `/settings/brand` | Palette, font, logo, watermark, revisions | Branding, upload reservations | Saved revision placeholder, defaults, invalid asset errors | Stacked swatches, E edit/A activate |
+| Automation `/settings/automation` | Modes, topics, quotas, dry runs, stop | Workspace policy, sources, schedules, jobs | Form skeleton, inactive setup, dependency failures | Cards and sticky save, A/P as scoped |
+| Account `/account` | Profile, sessions, export and deletion | Me, deletion request | Profile skeleton, optional defaults, ownership conflict | Single column, signed-in/self |
+
+Routes after the workspace overview are relative to `/w/:slug` except `/account`. Use server data services shared with route handlers for initial SSR. UI polls pending jobs with backoff and pauses in hidden tabs. Never infer role from UI visibility.
+
+### HTTP conventions
+
+Base `/api/v1`. `W` below expands to `/workspaces/{workspaceId}`. Authorize a validated cookie session plus tenant role on all workspace routes. IDs UUID, dates ISO 8601, timestamps RFC 3339, bounded strings, Zod strict object bodies, max JSON 64 KiB, URL and relation references validated against policy. List input `{cursor?,limit?=20,filter?}`, max 50, allowlisted filters, opaque cursor, output `{data:T[],nextCursor?:string}`. Single results `{data:T}`, where T is a safe projection of §5 and omits internal permissions evidence, secret references and raw diagnostics where role disallows them. Job enqueue returns 202 `{data:{jobId,runId,state}}`, with `Idempotency-Key` (UUID, scoped to actor/workspace/route for at least 24h). A repeated key/body returns same result, different body is 409. Use 201 for synchronous creation, 200 for read/update, 204 for completed delete/disconnect, 303 for browser callbacks.
+
+Errors use `{error:{code,message,requestId,fields?}}`. All endpoints can return 400 invalid parameters, 401 missing authentication, 403 insufficient role where tenant visible, 404 unknown or invisible resource, 409 state/version conflict, 422 semantic validation, 429 quota with Retry-After, 503 unavailable. Each row lists notable domain checks/errors beyond this baseline. Limits are proposed distributed quotas per actor/workspace, with IP throttles on public auth and health, and provider budgets layered underneath. R=60/min reads, M=20/min mutations, H=5/min heavy enqueue, S=5/min sensitive. Workspace limits cap heavy enqueue at 10/min across actors and schedule daily publication quota applies across send entry points. Use If-Match/version for mutable revision edits.
+
+| Method and path | Auth, limit | Input → response | Domain validations/errors |
+|---|---|---|---|
+| GET `/health/live`, GET `/health/ready` | Public 30/min/IP | none → minimal status | Ready probes DB with 2s timeout and returns 503 on failure. |
+| GET `/auth/callback` | PKCE state, 10/min/IP | code, safe return path → 303 | Expired/missing verifier sends safe auth error. Sign-in/reset use Supabase Auth. |
+| POST `/auth/logout` | Session/M | none → 204 | Invalidate session and clear cookies. |
+| GET/PATCH `/me` | Self/R or M | none or profile fields, version → Profile | Locale and display name validate. |
+| POST `/me/deletion` | Fresh self/S | confirm:b → job receipt | 409 sole owner must transfer or delete workspace first. |
+| GET/POST `/workspaces` | Session/R or M | list or name, slug, timezone → Workspaces/Workspace | Creation transaction inserts owner. Slug conflict. |
+| GET/PATCH/DELETE `W` | V/A/O, R/M/S | none, policy/settings+version, or fresh confirm → Workspace or deletion receipt | Validate referenced assets and policy. Delete is asynchronous and stops jobs. |
+| GET `W/summary` | V/R | none → upcoming slot, pending counts, recent runs | Tenant projection uses server-clock timestamps. |
+| GET `W/members`, PATCH/DELETE `W/members/{id}` | V/A with O restrictions, R/M | list, role+canPublish, or none → roster/member/204 | 409 last owner, no escalation beyond authority. |
+| POST `W/invites`, POST `/invites/accept` | A or verified invitee/S | email+role, or invite token → invite status/member | Single use and intended verified email. |
+| GET/POST `W/branding`, POST `W/branding/{id}/activate` | V/E/A, R/M | list, palette+fonts+logo+watermark, or policyVersion → revisions/revision/workspace | Reject cross-tenant assets and invalid font identifiers. |
+| POST `W/assets/uploads` | E/M | purpose, contentType, size, sha256 → reservation and signed upload | Allowed asset class, size and checksum checked before use. |
+| GET/POST `W/sources`, PATCH `W/sources/{id}` | V/A, R/M | list or provider configuration+access evidence → sources/source | Automated mode requires cleared provider terms. |
+| GET/POST `W/quotes` | V/E, R/M | list or manual sourceId, text, citation, URL → quotes/quote | Provenance and duplicate hints, strict text limit. |
+| POST `W/quotes/discover` | E/H | sourceIds, topics, count, cursor? → job receipt | Enabled sources, count ≤24, rights-aware access. |
+| GET/POST `W/quotes/{id}/verifications` | V/E, R/H | list or evidenceRefs, requestedEdition? → verifications/job receipt | Evidence tied to quote/edition, offline review allowed. |
+| GET `W/artwork`, POST `W/artwork/search` | V/E, R/H | list or terms, providerIds, count → artwork/job receipt | Provider allowlist and count ≤24, no arbitrary URLs. |
+| POST `W/artwork/matches` | E/H | verificationId, providerIds? → job receipt | Eligible verification and active providers. |
+| GET `W/templates` | V/R | list → templates | Include immutable revision IDs. |
+| GET/POST `W/posters` | V/E, R/H | list or matchId+templateId+brandingId+layout settings → posters/job receipt | Schema, eligibility, crop and asset validation. |
+| GET `W/posters/{id}/preview` | V/R | none → poster, qc, url, expiresAt | 409 render pending, 404 expired unretained object. |
+| GET/POST `W/schedules`, PATCH `W/schedules/{id}` | V/P, R/M | list or connectionId, timezone, time, mode, enabled, version on patch → schedules/schedule | Validate policy, destination and DST, retain prior slots. |
+| GET/POST `W/publications` | V/P, R/M | list by date/state or posterId, connectionId, caption, dueAt → publications/draft | Check destination quota, QC and caption/credit content. |
+| POST `W/publications/{id}/{action}` | P/S | action in approve, cancel, send, reconcile; version, digest and action evidence as applicable → publication or job receipt | Approve exact revision, enforce due window, enforce operator disposition for ambiguity. |
+| GET `W/publications/history` | V/R | list, date range → terminal publications | Include safe provenance and receipt fields. |
+| GET/POST `W/jobs`, GET `W/jobs/{id}` | V/E, R/H | list or mode, inputIds, count, scheduleId? → jobs/job receipt | Dry run or batch for E, live schedule and recovery actions require P. |
+| GET `W/connections`, DELETE `W/connections/{id}` | A/R or S | list or fresh confirm → connections/204 | Pause related schedules and erase credential, preserve receipts. |
+| POST `W/connections/facebook/start`, GET `/oauth/facebook/callback` | A/S or signed state | safe return path or code+state → authorization URL or 303 | State single-use, bind session/workspace, exact callback, recheck current role. |
+| POST `W/connections/facebook/complete` | A/S | flowId, pageId → connection | Consume short-lived server-side flow, eligible Page and scopes. |
+| POST `/internal/worker/session` | Workload OIDC/S per identity | assertion → short-lived worker bearer | Verify audience, ref and deployment. |
+| POST `/internal/worker/{operation}` | Worker/120/min per identity | claim:{kinds}; heartbeat:{jobId,leaseToken}; finish:{jobId,leaseToken,result}; send:{jobId,leaseToken}; reconcile:{jobId,leaseToken} → lease, acknowledgment or result | Enforce worker capability, lease deadline, schemas, fencing and send state; server-only broker. |
+
+## 9. Security, privacy and editorial rights
+
+- Use PKCE, verified emails, session expiry and role checks. Require MFA for production operators before live rollout. Membership, tenant-safe FKs, RLS and separate test credentials protect against cross-workspace access. Check both API and direct authenticated Supabase access in tests.
+- Keep browser env to Supabase URL and publishable key. Place Meta app secret, encryption keys, sensitive Supabase and AI credentials in scoped deployment secret stores. Encrypt Page tokens with authenticated envelope encryption, key versions and audited retrieval, using private DB rows and server-held wrapping keys. Rotate on schedule or compromise and rehearse revocation and reconnect. Never log tokens, signed URLs, OAuth query codes or provider raw bodies.
+- Treat retrieved HTML, quote text, filenames and model output as hostile data. Use egress allowlists, redirect validation and private-network blocking, timeout and byte/pixel caps, parser hardening and text escaping. Sanitize caption length and prohibit credential/tool instructions from retrieved content. Render with no network and a fixed template. Apply abuse budgets to users, workspaces, destinations and providers. Avoid mass-send endpoints.
+- Confirm site permission for automated access independently from content reuse. Record exact quotation edition and relevant jurisdiction, including whether editorial modernization, translation or commentary introduces rights. Verify both original artwork and usable digital image reproduction. Retain required credits and modification disclosures. Enable compatible additional licenses only after assessing exact obligations and platform distribution terms. Track takedown requests, immediately pause affected sources/assets and reconcile prior posts with the rights holder and Page operator.
+- Audit role changes, policy revisions, OAuth connections, approval digests, every publication outcome, secret-access events and emergency disable actions. Provide account/workspace export, deletion and contact process. Keep minimal identity and consent records, document provider data flows and deletion/retention policy before launch. Reconcile any external copies separately under the Page operator’s authority. Test backup expiration, storage deletion and anonymization.
+
+## 10. Capacity, cost and launch dependencies
+
+Provider documentation reviewed for this baseline. Plan allowances vary by account, region and date. Confirm live service consoles before choosing plans.
+
+| Service | Baseline assumption and boundary |
+|---|---|
+| Vercel | Hobby is personal/non-commercial. Check eligibility for this deployment and budget Pro where required. Hobby documents 1M function invocations, 4 CPU-hours and 360 GB-hours provisioned memory, with Fluid Compute duration up to 300 s. Keep API budget small regardless. [Hobby limits](https://vercel.com/docs/plans/hobby), [Pricing](https://vercel.com/pricing) |
+| Supabase | Free lists 500 MB database, 1 GB file storage, 5 GB uncached and 5 GB cached egress, 50k MAUs and pausing after a week of inactivity, with at most two active free projects. Provision independent staging/production or upgrade as needed. Cron docs recommend ≤8 concurrent jobs and ≤10 minutes per run. The enqueue transaction should take seconds. [Pricing](https://supabase.com/pricing), [Cron](https://supabase.com/docs/guides/cron) |
+| GitHub Actions | Standard GitHub-hosted runners for public repositories have free compute under current billing policy; private repos draw from plan allowances. Two 2-minute active drains per day average ~120 runner minutes/month before idle fallback invocations. A 15-minute fallback can trigger 2,880 runs in 30 days, so skip heavy setup when no work is claimable and measure actual runs. [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) |
+| AI/archives | Start with 4 model calls/run and a configurable $5/month soft pilot target backed by an admission budget. Track input/output tokens, request count, bytes, latency and estimated unit price. Use cached, rights-cleared data with short TTL for search and refreshed evidence before publishing. Provider price/model chosen after benchmark. |
+
+At one final 1.5 MB PNG daily, estimate 45 MB per 30 days and ~548 MB annually. Eight 0.5 MB candidates per run retained 30 days add ~120 MB at steady state. Preview and variant volume must fit measured budget. Cap retained source rendition dimensions, create thumbnails for lists and prune expired previews/cache. Target metadata and logs under 10 MB/month for pilot, excluding binaries, and measure using DB statistics. Alert at 70% and 90% of storage, API spend and quotas. Use transactional budget reservation and actual reconciliation to prevent concurrent overspend. First scaling bottlenecks are runner delay, images and third-party rate limits. Move to persistent workers and shared object cache only with compatible tenant/rights scope, and add bounded embedding compute if relevance benchmarks justify it.
+
+| Dependency | Gate and recovery |
+|---|---|
+| Puritan Paperbacks access and modern editions | Phase 3 owner records permitted access and rights before automation. Continue with manual citations and rights-cleared sources. |
+| Pilot visual references | Phase 5 owner supplies approved references. The public Facebook page could not be inspected during planning. Use provisional fixtures for render tests until the template is calibrated. |
+| Meta app/permissions, API version and test Page | Phase 8 owner verifies exact granted scopes, applicable review and the pinned version in a live test environment. Use fake adapter or export/manual sharing meanwhile. |
+| Scheduling reliability and budget | Phase 9 operator checks quota, observes seven staging windows and records run delay. Use a persistent worker or paid hosting before unattended rollout if needed. |
+| Library/font and project licensing | Phase 0/11 maintainers record license decisions, provenance and redistribution scope. MIT for original code is proposed pending assessment. |
+
+
+## 11. Development roadmap
+
+Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task.
+
+### Phase 0 — Brand identity and design foundation
+
+**Objective and scope.** Position VerbumArt as a recognizable editorial tool for independent curators, community publishers and open-source operators. Its promise is a repeatable workflow from cited language to well-composed artwork and responsible distribution. Aim for intellectual, artistic, timeless, modern and technically precise. Study neighboring museum, publishing and creative-tool identities, document differentiation and avoid robots, brains, generic sparkles, gratuitous gradients and crowded marks. Capture target context and audience assumptions in a one-page brief. Pilot poster references inform only the pilot template in Phase 5.
+
+**Prerequisites and dependencies.** This blueprint, the installed `logo-design` skill if available, comparable visual references, font redistribution terms, and maintainer concept selection. Plan an initial name and visual similarity search and document remaining clearance risk.
+
+**Tasks and decisions.**
+
+1. Map language, typography, canvas, manuscripts, composition and creation into 8–12 one-line ideas across at least two mark types. Explore a wordmark with a crafted typographic detail, a V letterform structured by a manuscript margin, and an abstract mark using a typeset line within an open canvas. Score clarity, distinction, relevance, simplicity and 16 px legibility equally. Develop three distinct monochrome concepts.
+2. Build original SVG studies with consistent geometry and optical corrections, verify at 16/24/32/64 px, light and dark backgrounds, one-color silhouette, reversed treatment and beside adjacent brands. Two refinement passes precede the concept sheet. Show intended placements (GitHub, favicon, app shell), scoring and tradeoffs. Record selection with the maintainer before asset production.
+3. Produce primary horizontal symbol/wordmark, secondary wordmark, stacked/vertical lockup, symbol-only, light/dark and monochrome variants, SVG masters and transparent PNG exports at 256/512/1200 px as applicable, SVG/ICO favicon (16/32/48 px), 192/512 px app icons, 1280 × 640 social preview, and README-ready assets. Use consistent `verbumart-{lockup}-{mode}.{ext}` naming and an inventory under `assets/branding/`. Integrate later via `public/brand/` and App Router metadata, sharing masters. Audit paths, viewBoxes and optimization, and check outlines, crisp pixel exports and contrast on actual backgrounds.
+4. Prototype product tokens. Light background `#FAF8F4`, surface `#FFFFFF`, main text `#23211F`, muted text `#5F5952`, primary `#284437`, secondary `#3F5365`, accent `#8B512E`. Dark background `#191B19`, surface `#242722`, main text `#F5F1E9`, muted `#BEB9AF`, primary `#A9C9B2`, secondary `#B3C8DB`, accent `#E0A77E`. Evaluate Source Serif 4 display and Source Sans 3 interface with system fallbacks and license records. Start with 16/24 body, 14/20 supporting, 24/32 section, 32/40 page and 48/54 display in px. Use a 4 px spacing base, 4/8/12 px radii, consistent outlined UI icons, flat paper-like surfaces and short 120–180 ms interaction transitions that respect reduced motion. Validate every real token pairing at 4.5:1 normal text, 3:1 large text and meaningful nontext controls, with visible focus and labels. Values are proposals pending validation.
+5. Write `docs/BRAND_GUIDELINES.md` during Phase 0 with approved choices, minimum sizes, clear space defined from a mark component, backgrounds, palettes, typography hierarchy, accessibility, motion, examples, prohibited cropping/stretching/recoloring and asset/license locations.
+
+**Deliverables, tests and exit.** Deliver the selection record, assets and approved guidelines. Record visual checks at true icon sizes, on light/dark shells and social preview crops, SVG audit results, recorded redistribution rights and contrast measurements for every semantic pairing. Exit after a concept is selected and all inventory variants and accessibility checks pass, with favicon and app icon ready for Phase 1. Principal risks are generic marks, tiny-size detail loss, insufficient contrast and font restrictions. Iterate or choose a licensed alternative. This blueprint creates the specification only.
+
+### Phase 1 — Application foundation
+
+**Objective and prerequisites.** Establish an accessible shell and reproducible local/staging baseline using the Phase 0 assets and verified account access.
+
+**Scope, tasks and files.** Initialize App Router, strict TS, Tailwind/shadcn, ESLint with explicit CLI, formatting and lockfile. Add `app/`, `components/ui/`, `lib/env/`, `supabase/config.toml`, `.env.example`, and `.github/workflows/ci.yml`. Validate env at startup, configure Vercel and Supabase via CLI, wire health endpoints and local scripts, build a simple shell using brand tokens.
+
+**Deliverables, tests and exit.** Clean checkout installs, lints, typechecks, builds and boots with documented prerequisites. Local DB reset succeeds and staging smoke checks health with production secrets absent. Add fixture-only browser smoke and failed database readiness test. Exit with matching CI/runtime Node and deploy regions verified. Risk is preview/staging credential bleed. Use separate env mappings and deployment checks.
+
+### Phase 2 — Authentication and workspaces
+
+**Objective and prerequisites.** Enable isolated workspace sessions after Phase 1.
+
+**Scope, tasks and files.** Add Supabase SSR auth and protected routes, migration and policies in `supabase/migrations/`, session clients in `lib/supabase/`, profiles, workspace/member/invite RPCs, branding revision UI and safe asset uploads. Validate and seed disabled local pilot profile.
+
+**Deliverables, tests and exit.** Two unrelated users can sign in, create/select spaces and exercise viewer/editor/publisher/admin/owner actions. Every cross-tenant query, role escalation attempt and last-owner removal fails via both REST and direct DB. Browser tests cover login, refresh and invitations. Risk is RLS recursion or bypass. Validate definer functions and deny default permissions. Exit on role matrix and storage tests.
+
+### Phase 3 — Quotation research and verification
+
+**Objective and prerequisites.** Produce auditable quote evidence after Phase 2.
+
+**Scope, tasks and files.** Implement `lib/quotes/` interfaces, manual and fixture adapters, source permission records and Puritan Paperbacks adapter only with documented authority, plus normalization, primary-edition lookup, author aliases and dedupe. Add relevant migrations and endpoints.
+
+**Deliverables, tests and exit.** Fixture set of ≥20 includes exact, paraphrased, disputed, missing locator and modern editions. Every ineligible fixture is blocked from automatic selection, normalization is repeatable, and provenance survives edits. Test partial source outage and 429. Risk is modern wording or scraping ambiguity. Retain manual provider fallback and honor access gates. Exit with an evidence-backed pool for Phase 4.
+
+### Phase 4 — Artwork intelligence
+
+**Objective and prerequisites.** Pair eligible quotes with meaningful reusable art using Phase 3 evidence and approved APIs.
+
+**Scope, tasks and files.** Build `lib/artwork/`, `lib/ai/`, ranker, cache and rights migrations. Implement AIC then Cleveland, optional Met and Commons behind config. Capture license evidence and motif rationale and support deterministic query fallback.
+
+**Deliverables, tests and exit.** ≥30 labeled pairs, ≥85% editor agreement and zero rights false passes. Verify crop availability, license conflict, duplicate artwork, rate limit and empty candidates. Risk is biased metadata or superficial keyword matches. Hold weak recommendations for review. Exit with stable versioned scoring and candidate fixture set.
+
+### Phase 5 — Poster generation engine
+
+**Objective and prerequisites.** Produce repeatable, high-resolution compositions from Phase 4 matches, Phase 0 tokens where relevant and approved pilot references for the pilot template.
+
+**Scope, tasks and files.** Add `lib/rendering/`, `templates/`, `workers/`, approved fonts and poster migrations. Define safe layout schema, adaptive typography, crop, contrast, watermark, manifest and private export. Add Pillow only for image operations that require it.
+
+**Deliverables, tests and exit.** Exact 1080 × 1080 PNG fixtures for short/long quotations, punctuation, accented glyphs, missing fonts and high/low contrast. Repeated runs in the pinned image produce identical pixels, no network calls, and matching quote/credit text. Risk is browser font drift or missing references. Pin environment and accept independently styled fixture templates while pilot calibration waits. Exit with readable, licensed test assets.
+
+### Phase 6 — Quality assurance engine
+
+**Objective and prerequisites.** Make all Phase 5 poster revisions eligible, rejected or reviewable under explicit criteria.
+
+**Scope, tasks and files.** Implement `lib/quality/`, structured manifests, layout and contrast metrics, quote/rights/semantic/duplicate gates, review verdicts and bounded regeneration.
+
+**Deliverables, tests and exit.** Fixtures inject clipping, mismatch, wrong attribution, low contrast, invalid rights, duplicate and poor pairing. All hard failures block approval eligibility. A retry stops at defined bounds and editorial overrides cannot bypass hard gates. Risk is false OCR alerts. DOM comparison remains authoritative for text and OCR remains advisory. Exit with a report for each fixture.
+
+### Phase 7 — Content management dashboard
+
+**Objective and prerequisites.** Give editors a full workspace workflow after Phases 2–6.
+
+**Scope, tasks and files.** Build `app/(workspace)/`, route handlers and reusable library/detail/form components. Implement §8 overview, libraries, studio, preview/editor, calendar, queue, history, account and workspace settings with fixture publishing status.
+
+**Deliverables, tests and exit.** At 375 px and desktop, an editor can navigate from approved quote to poster revision and a publisher can review a draft. Test keyboard flow, announced statuses, failed requests, empty data, pagination and role controls. Risk is stale approvals or unresponsive large datasets. Invalidate on revision changes and paginate. Exit when the documented page matrix is exercised.
+
+### Phase 8 — Facebook publishing
+
+**Objective and prerequisites.** Validate the official Facebook Pages adapter using Phase 6 gates, Phase 7 approval controls and Meta access.
+
+**Scope, tasks and files.** Implement `lib/publishing/facebook/`, OAuth handlers and broker, credential encryption, captions/credits, permissions, idempotent send ledger, receipt synchronization and manual Group sharing. Pin supported Graph version from a staging spike.
+
+**Deliverables, tests and exit.** Fake adapter passes timeout, permission, revoked token and duplicate-send tests. Test Page records a single photo, receipt ID and any available permalink, and manual mode requires exact approval. Verify scope and App Review status with report. Risk is restriction or uncertain success. Keep production disabled until Meta access and reconciliation acceptance are verified.
+
+### Phase 9 — Autonomous automation
+
+**Objective and prerequisites.** Schedule and safely run the pilot after Phase 8 and reliability validation.
+
+**Scope, tasks and files.** Add Cron migrations, `supabase/functions/` dispatcher, scoped worker broker, Actions drain workflow, queue/recovery, alerts and emergency controls. Implement all four modes, prep lead and deadlines.
+
+**Deliverables, tests and exit.** Run seven staging windows with zero duplicates and all outcomes explained. Test daylight saving transitions, concurrent workers, crash between outbound request and receipt, delayed wake, retry exhaustion, denied send, emergency stop and budget caps. Any unexplained or timed-out send blocks autonomy. Risk is Actions latency. Move to persistent Docker worker if due-window test fails. Exit with operator runbook and approval to switch modes.
+
+### Phase 10 — Testing, security and optimization
+
+**Objective and prerequisites.** Harden Phase 9 baseline for external operators.
+
+**Scope, tasks and files.** Extend `tests/` for units, DB integration/RLS, API contracts, auth, E2E, visual regression, accessibility, load, CI supply-chain and secret scanning. Validate redaction, OAuth replay/state, SSRF prevention, retention, restore, key rotation and failure recovery.
+
+**Deliverables, tests and exit.** Two-tenant negative suite, browser journeys, render snapshots, provider failures and restore simulation pass. Verify documented performance targets, no unresolved critical/high security findings, audit of job identity and action pins, and zero known critical accessibility violations. Risk is prod/staging behavioral drift. Compare access and runtime in a launch checklist and rehearse rollback. Exit with reviewed evidence.
+
+### Phase 11 — Open-source release
+
+**Objective and prerequisites.** Make the platform installable and extensible after Phase 10, with distribution and privacy decisions recorded.
+
+**Scope, tasks and files.** Assess MIT for original project code and separate third-party licenses. Add `LICENSE`, notices, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, install and CLI/Docker instructions, safe env template, release process, SemVer and migration policy, sample secular/public-domain fixture workspace and extension guide. Document optional provider keys, API permissions, pricing and upgrade paths.
+
+**Deliverables, tests and exit.** A clean external checkout can run the non-pilot sample without Meta, generate one compliant fixture poster and demonstrate dry-run publishing. Verify container and local setup, docs links, notices and reproducible tagged release from reviewed main. Risk is leaking live assets or settings. Audit source and fixtures for credentials and redistribution rights. Exit when public documentation and support/security intake are available.
+
+## 12. Proposed repository layout
+
+```text
+VerbumArt/
+  .agents/skills/             editorial capability guides and development fixtures
+  .github/workflows/          CI, protected worker and release workflows
+  app/                        App Router pages and API handlers
+  components/                 reusable UI and workspace components
+  lib/
+    ai/ artwork/ quotes/      provider contracts and adapters
+    rendering/ quality/       deterministic render and validation
+    publishing/ supabase/     platform adapters and data services
+  workers/                    portable job runner
+  supabase/migrations/        schema, RLS, queue and Cron
+  supabase/functions/         dispatch and scoped worker-side services
+  profiles/the-bruised-pilgrim/
+  templates/
+  assets/                     branding, references and fonts
+  public/
+  tests/
+  docs/BRAND_GUIDELINES.md
+  MASTER_PLAN.md
+  AGENTS.md
+  README.md
+  .env.example
+  LICENSE
+```
+
+Create directories as their owning phase uses them. Keep cross-cutting changes and decision records in this plan. Define versioned config and job contracts alongside their implementation, linked back here. Update the README as features become available.
