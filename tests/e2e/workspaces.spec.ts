@@ -186,7 +186,7 @@ test("branding revisions with a verified logo upload, then activation", async ({
   await expect(page.locator('[data-testid="revision-row"][data-revision="1"]')).toContainText("Active");
 
   const form = page.getByTestId("branding-form");
-  await form.getByRole("textbox", { name: "Ink" }).fill("#112233");
+  await form.getByRole("textbox", { name: "Ink", exact: true }).fill("#112233");
   await form.getByLabel("Watermark text (optional)").fill("Pilot Press");
   await form.getByLabel("Watermark position").selectOption("bottom-right");
   await form
