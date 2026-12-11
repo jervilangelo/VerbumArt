@@ -85,18 +85,11 @@ jobs:
         run: pnpm exec supabase db reset
 
       - name: Export local Supabase URL and publishable key
+        # Key names vary between CLI versions, so match them by pattern. Only names are logged.
         run: |
-          eval "$(pnpm exec supabase status -o env 2>/dev/null)"
-          key="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
-          if [ -z "${API_URL:-}" ] || [ -z "$key" ]; then
-            echo "supabase status did not report API_URL and a publishable key" >&2
-            exit 1
-          fi
-          {
-            echo "VERBUMART_ENV=test"
-            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
-            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key"
-          } >> "$GITHUB_ENV"
+          pnpm exec supabase status -o json 2>/dev/null > "$RUNNER_TEMP/supabase-status.json"
+          node scripts/ci-supabase-env.mjs "$RUNNER_TEMP/supabase-status.json" >> "$GITHUB_ENV"
+          echo "VERBUMART_ENV=test" >> "$GITHUB_ENV"
 
       - run: pnpm build
 
