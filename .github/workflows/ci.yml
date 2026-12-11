@@ -60,6 +60,48 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  render:
+    name: Deterministic rendering (pinned Playwright image)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # MASTER_PLAN §2: pinned Playwright and browser; identical pixels are only claimed in this image.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Render fixtures (golden hashes enforced once committed)
+        run: |
+          if [ -f tests/render/golden.json ]; then export RENDER_GOLDEN=1; else export RENDER_GOLDEN_UPDATE=1; fi
+          pnpm test:render
+        env:
+          RENDER_OUT_DIR: ${{ runner.temp }}/render
+
+      - name: Collect render output
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/render"
+          cp tests/render/golden.json "$RUNNER_TEMP/render/" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: render-fixtures
+          path: ${{ runner.temp }}/render/
+          retention-days: 14
+
   database:
     name: Database, Data API and browser journeys (local Supabase)
     runs-on: ubuntu-latest
