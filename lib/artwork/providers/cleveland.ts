@@ -127,23 +127,41 @@ export class ClevelandProvider implements ArtworkProvider {
 
   constructor(private readonly fetchImpl?: typeof fetch) {}
 
+  /**
+   * Cleveland's full-text search matches all words of a query, so several motifs together rarely
+   * match anything. Each term (up to three) is searched separately and the results merged.
+   */
   async search(query: ArtworkSearch, signal?: AbortSignal): Promise<ArtworkRecord[]> {
-    const q = query.terms.join(" ").slice(0, 200);
-    if (!q.trim()) return [];
-    const params = new URLSearchParams({
-      q,
-      cc0: "1",
-      has_image: "1",
-      limit: String(Math.min(Math.max(query.count, 1), 24)),
-    });
-    const json = await fetchJson(`${API}/artworks/?${params}`, {
-      allowedHosts: HOSTS,
-      ...(signal ? { signal } : {}),
-      ...(this.fetchImpl ? { fetch: this.fetchImpl } : {}),
-    });
-    const parsed = searchResponse.safeParse(json);
-    if (!parsed.success) throw new ProviderError("invalid_response", "Unexpected Cleveland search response");
-    return parsed.data.data.map(normalizeCleveland).filter((r): r is ArtworkRecord => r !== null);
+    const terms = query.terms
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .slice(0, 3);
+    if (terms.length === 0) return [];
+    const total = Math.min(Math.max(query.count, 1), 24);
+    const perTerm = Math.ceil(total / terms.length);
+    const pages = await Promise.all(
+      terms.map(async (term) => {
+        const params = new URLSearchParams({
+          q: term.slice(0, 100),
+          cc0: "1",
+          has_image: "1",
+          limit: String(perTerm),
+        });
+        const json = await fetchJson(`${API}/artworks/?${params}`, {
+          allowedHosts: HOSTS,
+          ...(signal ? { signal } : {}),
+          ...(this.fetchImpl ? { fetch: this.fetchImpl } : {}),
+        });
+        const parsed = searchResponse.safeParse(json);
+        if (!parsed.success)
+          throw new ProviderError("invalid_response", "Unexpected Cleveland search response");
+        return parsed.data.data.map(normalizeCleveland).filter((r): r is ArtworkRecord => r !== null);
+      }),
+    );
+    const merged = new Map<string, ArtworkRecord>();
+    for (const record of pages.flat())
+      if (!merged.has(record.externalId)) merged.set(record.externalId, record);
+    return [...merged.values()].slice(0, total);
   }
 
   async get(externalId: string, signal?: AbortSignal): Promise<ArtworkRecord | null> {

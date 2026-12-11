@@ -91,7 +91,7 @@ describe("provider normalization", () => {
 });
 
 describe("provider transport", () => {
-  const ok = (body: unknown) => vi.fn<typeof fetch>().mockResolvedValue(Response.json(body));
+  const ok = (body: unknown) => vi.fn<typeof fetch>().mockImplementation(async () => Response.json(body));
 
   it("searches AIC with a public-domain filter and validates the response", async () => {
     const fetchMock = ok({ data: aic.items.slice(0, 2).map((i) => i.record) });
@@ -105,13 +105,21 @@ describe("provider transport", () => {
     expect(init?.redirect).toBe("error");
   });
 
-  it("searches Cleveland for CC0 works with images", async () => {
+  it("searches Cleveland per term for CC0 works with images and merges results", async () => {
     const fetchMock = ok({ data: cma.items.slice(0, 1).map((i) => i.record) });
-    await new ClevelandProvider(fetchMock).search({ terms: ["storm"], count: 30 });
-    const url = new URL(String(fetchMock.mock.calls[0]![0]));
-    expect(url.searchParams.get("cc0")).toBe("1");
-    expect(url.searchParams.get("has_image")).toBe("1");
-    expect(url.searchParams.get("limit")).toBe("24");
+    const results = await new ClevelandProvider(fetchMock).search({
+      terms: ["storm", "sea", "ship", "wave"],
+      count: 30,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const urls = fetchMock.mock.calls.map((c) => new URL(String(c[0])));
+    expect(urls.map((u) => u.searchParams.get("q"))).toEqual(["storm", "sea", "ship"]);
+    for (const url of urls) {
+      expect(url.searchParams.get("cc0")).toBe("1");
+      expect(url.searchParams.get("has_image")).toBe("1");
+      expect(url.searchParams.get("limit")).toBe("8");
+    }
+    expect(results).toHaveLength(1);
   });
 
   it("maps 429 with Retry-After, 5xx, 403 and malformed responses", async () => {

@@ -22,8 +22,10 @@ const HOSTS = ["api.artic.edu", "www.artic.edu"];
 const IIIF = "https://www.artic.edu/iiif/2";
 /**
  * Largest width requested from the IIIF service. AIC documents 843 px as the default display size;
- * larger sizes are served for public-domain images. The renderer re-measures the delivered bytes
- * before use (Phase 5).
+ * larger sizes are served for public-domain images (verified 11 Dec 2026: 1686 px returns 200,
+ * service maxArea 28 MP). Scripted image requests must send the documented `AIC-User-Agent`
+ * header, or the image service answers 403. The renderer re-measures the delivered bytes before
+ * use (Phase 5).
  */
 export const AIC_MAX_WIDTH = 1686;
 
