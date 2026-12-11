@@ -38,6 +38,15 @@ async function signUp(page: Page, person: { name: string; email: string }, next 
   await page.getByRole("button", { name: "Create account" }).click();
 }
 
+/** Signs in and waits for the session redirect, so later navigation carries the cookies. */
+async function signIn(page: Page, email: string, password = PASSWORD) {
+  await page.goto("/auth");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/workspaces$/);
+}
+
 async function newPage(browser: Browser) {
   const context = await browser.newContext();
   return context.newPage();
@@ -69,11 +78,7 @@ test("an owner signs up, keeps the session across reloads and creates a workspac
 });
 
 test("a duplicate address is rejected with a field error", async ({ page }) => {
-  await page.goto("/auth");
-  await page.getByLabel("Email").fill(owner.email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/workspaces$/);
+  await signIn(page, owner.email, PASSWORD);
 
   await page.getByLabel("Workspace name").fill("Copy");
   await page.getByLabel("Address").fill(slug);
@@ -82,10 +87,7 @@ test("a duplicate address is rejected with a field error", async ({ page }) => {
 });
 
 test("the owner invites an editor and receives a one-time link", async ({ page }) => {
-  await page.goto("/auth");
-  await page.getByLabel("Email").fill(owner.email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await signIn(page, owner.email, PASSWORD);
   await page.goto(`/w/${slug}/settings/members`);
 
   const form = page.getByTestId("invite-form");
@@ -160,10 +162,7 @@ test("an outsider cannot see the workspace through pages or the API", async ({ b
 });
 
 test("the owner promotes the editor to publisher and is protected as last owner", async ({ page }) => {
-  await page.goto("/auth");
-  await page.getByLabel("Email").fill(owner.email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await signIn(page, owner.email, PASSWORD);
   await page.goto(`/w/${slug}/settings/members`);
 
   const editorRow = page.locator(`[data-testid="member-row"][data-member="${editor.name}"]`);
@@ -180,10 +179,7 @@ test("the owner promotes the editor to publisher and is protected as last owner"
 });
 
 test("branding revisions with a verified logo upload, then activation", async ({ page }) => {
-  await page.goto("/auth");
-  await page.getByLabel("Email").fill(owner.email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await signIn(page, owner.email, PASSWORD);
   await page.goto(`/w/${slug}/settings/brand`);
   await expect(page.locator('[data-testid="revision-row"][data-revision="1"]')).toContainText("Active");
 
@@ -215,10 +211,7 @@ test("branding revisions with a verified logo upload, then activation", async ({
 });
 
 test("the seeded pilot owner sees The Bruised Pilgrim with publishing disabled", async ({ page }) => {
-  await page.goto("/auth");
-  await page.getByLabel("Email").fill("pilot-owner@verbumart.local");
-  await page.getByLabel("Password").fill("verbumart-local-only");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await signIn(page, "pilot-owner@verbumart.local", "verbumart-local-only");
   await expect(page.getByRole("link", { name: /The Bruised Pilgrim/ })).toBeVisible();
   await page.goto("/w/the-bruised-pilgrim/settings/brand");
   await expect(page.locator('[data-testid="revision-row"][data-revision="1"]')).toContainText(
@@ -227,10 +220,7 @@ test("the seeded pilot owner sees The Bruised Pilgrim with publishing disabled",
 });
 
 test("signing out ends the session and protects pages", async ({ page }) => {
-  await page.goto("/auth");
-  await page.getByLabel("Email").fill(owner.email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await signIn(page, owner.email, PASSWORD);
   await page.getByTestId("account-menu").click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/$/);
