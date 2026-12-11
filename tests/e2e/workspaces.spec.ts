@@ -24,6 +24,8 @@ const PNG = Buffer.from(
 );
 
 async function expectAccessible(page: Page) {
+  // Next.js streams metadata after client-side navigations; audit the settled document.
+  await expect(page).toHaveTitle(/\S/);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
@@ -119,7 +121,7 @@ test("the invitee signs up, accepts once and gets the editor role", async ({ bro
   // Reusing the link fails.
   await page.goto(inviteUrl);
   await page.getByRole("button", { name: "Accept invitation" }).click();
-  await expect(page.getByTestId("form-status")).toContainText("already a member");
+  await expect(page.getByTestId("form-status")).toContainText("already used");
 
   // Editors cannot change settings or invite, through the API or the UI.
   const patch = await page.request.patch(`/api/v1/workspaces/${workspaceId}`, {
