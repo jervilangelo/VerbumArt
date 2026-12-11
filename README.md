@@ -13,7 +13,7 @@ VerbumArt is an open-source project for turning verified quotations into artwork
 
 ## Project status
 
-VerbumArt is in early development. Phase 0 (brand identity) and Phase 1 (application foundation) are implemented. See the [master plan](MASTER_PLAN.md) for the roadmap and [contributor instructions](AGENTS.md) for working rules.
+VerbumArt is in early development. Phase 0 (brand identity) and Phase 1 (application foundation) are complete, and the shell is live at [verbumart.vercel.app](https://verbumart.vercel.app). See the [master plan](MASTER_PLAN.md) for the roadmap and [contributor instructions](AGENTS.md) for working rules.
 
 **What works today:**
 
@@ -83,6 +83,21 @@ All are validated by [`lib/env/schema.ts`](lib/env/schema.ts) when the server st
 
 Phase 1 needs no server secrets. Never commit `.env.local` or any real key.
 
+## Deployment
+
+- **Vercel** project `verbumart`, connected to this repository. Pushes to `main` deploy production at <https://verbumart.vercel.app>. Other branches get preview deployments, protected by Vercel Authentication (use `vercel curl <url>` to call them from the CLI).
+- **Supabase** through the Vercel Marketplace integration, in Singapore (`ap-southeast-1`, next to the `sin1` functions): `verbumart-staging` serves Preview and Development, and `verbumart-production` serves Production. The integration manages the Supabase variables in each Vercel environment. `VERBUMART_ENV` is set per environment by hand.
+- **Migrations** are applied explicitly, staging first:
+
+  ```sh
+  vercel env pull /path/outside/repo/.env.staging --environment=preview
+  supabase db push --remote="<POSTGRES_URL_NON_POOLING from that file>" --dry-run   # review
+  supabase db push --remote="<POSTGRES_URL_NON_POOLING from that file>"
+  # repeat with --environment=production, then delete the pulled files
+  ```
+
+- **Smoke check:** `curl https://verbumart.vercel.app/api/v1/health/ready` should return `{"status":"ok","checks":{"database":"ok"}}`.
+
 ## Planned workflow
 
 1. Discover quotes from configured sources and verify the words, attribution and edition.
@@ -102,7 +117,7 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | Area | Technology | Status |
 |---|---|---|
 | Web | Next.js 16 (App Router), TypeScript (strict), Tailwind CSS 4, shadcn/ui, Vercel | In use |
-| Data and identity | Supabase PostgreSQL, Auth, Storage, Row Level Security and Cron | Local config and first migration; Auth and data from Phase 2 |
+| Data and identity | Supabase PostgreSQL, Auth, Storage, Row Level Security and Cron | Staging and production projects with the first migration; Auth and data from Phase 2 |
 | Worker and rendering | GitHub Actions initially, Playwright with HTML/CSS, optional Pillow and Docker | Planned |
 | Editorial intelligence | Pluggable AI and museum data adapters, optional OpenCLIP | Planned |
 | Publishing | Facebook Graph API for Pages | Planned |
@@ -112,7 +127,7 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | Phases | Milestone | Status |
 |---|---|---|
 | 0 | Brand identity, logo assets and design guidelines | Done (trademark search open) |
-| 1 | Application foundation | Done locally and in CI; Vercel and hosted Supabase linking pending account access |
+| 1 | Application foundation | Done, deployed to Vercel with staging and production databases |
 | 2 | Authentication and workspaces | Next |
 | 3–6 | Quote verification, artwork matching, poster rendering and quality assurance | Planned |
 | 7–9 | Dashboard, Facebook publishing and autonomous scheduling | Planned |
