@@ -11,13 +11,20 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /**
  * Cookie-authenticated mutations must come from this origin (§2). Browsers always send Origin on
- * POST/PATCH/DELETE; requests without it, or from another site, are refused.
+ * POST/PATCH/DELETE; requests without it, or from another site, are refused. The expected origin
+ * comes from the request URL and from the Host (or proxy X-Forwarded-Host) header, which a
+ * cross-site page cannot set for this site.
  */
 export function isSameOriginRequest(request: Request): boolean {
-  const expected = new URL(request.url).origin;
   const origin = request.headers.get("origin");
-  if (origin !== null) return origin === expected;
-  return request.headers.get("sec-fetch-site") === "same-origin";
+  if (origin === null) return request.headers.get("sec-fetch-site") === "same-origin";
+
+  const url = new URL(request.url);
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
+  const expected = new Set([url.origin]);
+  if (host) expected.add(`${proto}://${host}`);
+  return expected.has(origin);
 }
 
 function zodFields(error: z.ZodError): Record<string, string> {

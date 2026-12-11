@@ -24,6 +24,23 @@ describe("isSameOriginRequest", () => {
     expect(isSameOriginRequest(jsonRequest("{}", { "sec-fetch-site": "cross-site" }))).toBe(false);
   });
 
+  it("accepts the public host when the server sees an internal URL", () => {
+    const request = new Request("http://localhost:3000/api/v1/workspaces", {
+      method: "POST",
+      headers: {
+        origin: "https://verbumart.vercel.app",
+        "x-forwarded-host": "verbumart.vercel.app",
+        "x-forwarded-proto": "https",
+      },
+    });
+    expect(isSameOriginRequest(request)).toBe(true);
+    const forged = new Request("http://localhost:3000/api/v1/workspaces", {
+      method: "POST",
+      headers: { origin: "https://evil.example", host: "localhost:3000" },
+    });
+    expect(isSameOriginRequest(forged)).toBe(false);
+  });
+
   it("accepts Sec-Fetch-Site same-origin when Origin is absent", () => {
     expect(isSameOriginRequest(jsonRequest("{}", { "sec-fetch-site": "same-origin" }))).toBe(true);
   });
