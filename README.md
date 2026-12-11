@@ -142,7 +142,7 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | 1 | Application foundation | Done, deployed to Vercel with staging and production databases |
 | 2 | Authentication and workspaces | Done, deployed |
 | 3 | Quotation research and verification | Done, deployed |
-| 4 | Artwork intelligence | Implemented; calibration under review |
+| 4 | Artwork intelligence | Deployed; calibration under review |
 | 5–6 | Poster rendering and quality assurance | Planned |
 | 7–9 | Dashboard, Facebook publishing and autonomous scheduling | Planned |
 | 10–11 | Testing, security, optimization and open-source release | Planned |

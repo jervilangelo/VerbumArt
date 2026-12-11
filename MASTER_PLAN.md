@@ -1,7 +1,7 @@
 # VerbumArt master plan
 
 **Create. Curate. Publish. Automatically.**
-Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 4 (Phases 0–3 complete, see §11)
+Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 5 (Phases 0–3 complete; Phase 4 deployed, calibration pending; see §11)
 
 ## 1. Product and decision status
 
@@ -423,7 +423,7 @@ At one final 1.5 MB PNG daily, estimate 45 MB per 30 days and ~548 MB annually. 
 
 ## 11. Development roadmap
 
-Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task. Phases 0–3 are complete (status notes in each phase); Phase 4 is in progress.
+Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task. Phases 0–3 are complete and Phase 4 is deployed with calibration pending (status notes in each phase); Phase 5 is in progress.
 
 ### Phase 0 — Brand identity and design foundation
 
@@ -598,7 +598,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 4 — Artwork intelligence
 
-**Status (11 December 2026): implemented and validated in CI; the ≥85% agreement exit criterion is not yet met (see below).** Delivered:
+**Status (11 December 2026): deployed to production; the ≥85% agreement exit criterion is not yet met (see below).** Delivered:
 
 - **`lib/providers/http.ts`.** A shared, hardened fetch for providers: an https host allowlist, no redirects, a timeout, a 2 MB response cap, and typed `rate_limited` (Retry-After), `unavailable`, `forbidden` and `invalid_response` errors. The quote providers reuse it.
 - **`lib/artwork/`:**
@@ -636,7 +636,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 - The maintainer reviews or replaces the calibration labels (`tests/fixtures/artwork/calibration.ts`).
 - Either a model-assisted semantic scorer behind `lib/ai`, or a reviewed change to the semantic rubric, must reach at least 85% agreement without admitting any rights failure.
-- Apply the migration to staging and production, and merge.
+- Rollout is done: the migration is applied to staging and production (read-only checks match), `main` is at `afeb126`, and the production smoke passes (readiness 200, the artwork page redirects to sign-in, the artwork API returns 401).
 
 **Next phase:** Phase 5, the poster generation engine.
 
