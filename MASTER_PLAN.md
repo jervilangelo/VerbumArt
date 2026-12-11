@@ -598,6 +598,48 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 4 — Artwork intelligence
 
+**Status (11 December 2026): implemented and validated in CI; the ≥85% agreement exit criterion is not yet met (see below).** Delivered:
+
+- **`lib/providers/http.ts`.** A shared, hardened fetch for providers: an https host allowlist, no redirects, a timeout, a 2 MB response cap, and typed `rate_limited` (Retry-After), `unavailable`, `forbidden` and `invalid_response` errors. The quote providers reuse it.
+- **`lib/artwork/`:**
+  - **AIC adapter.** Uses the documented search with `is_public_domain` and image filters and the IIIF image service (1686 px width), with zod validation. CC-BY descriptions are never requested.
+  - **Cleveland adapter.** Filters to CC0 works with images and searches each term separately, because the API matches all words.
+  - **Rights normalization.** Each record gets a license (public domain or CC0), an eligibility (`eligible`, `review` or `blocked`), reason codes, an evidence URL, the raw evidence fields and a credit line.
+  - **Interpretation.** Quotation interpretation goes through the provider-neutral `lib/ai` contract (`generateStructured`, one retry for malformed output, never authoritative) with the deterministic `lexicon@1` fallback. No AI provider is configured yet.
+  - **`ranker@1`.** Uses the exact §4 weights and pass thresholds. Rights, image and duplicates are checked before scoring, and the reuse cooldown applies. Crop feasibility allows no upscaling beyond 1.25× (sources need at least 864 px), ties break by provider and external ID, the top three are kept, and every candidate gets a rationale naming one matched motif and one potential mismatch. Objects and deliberately excluded imagery (war, violence, death) are penalized and blocked.
+  - **Snapshots.** Recorded CC0 metadata snapshots (`lib/artwork/fixtures`) serve both providers in the `test` environment, so CI never calls live museum APIs.
+- **Schema** (`20261214000000_artwork.sql`):
+  - `artwork_providers` (AIC and Cleveland enabled for every workspace; Met and Commons opt-in), `artworks`, and append-only `artwork_licenses`, which can only be `eligible` for public domain or CC0.
+  - `pipeline_runs`, created minimally now; the schedule and connection columns gain foreign keys later.
+  - Immutable `artwork_matches`, with a composite foreign key ensuring the license belongs to the matched artwork.
+  - `record_artwork_matches` requires the quotation's current verification to be eligible. It caps candidates at 24, re-checks that every recorded pass has eligible rights and clears every §4 threshold, and is idempotent per request key.
+  - A forward fix marks the Phase 3 validators `VOLATILE`, as `db lint` flagged.
+- **REST and UI.** `GET W/artwork`, `POST W/artwork/matches` and `GET W/quotes/{id}/matches`. **Find artwork** appears on eligible quotations. A ranked match panel shows each image with its credit, rights badge, evidence link, five subscores, the "why" and the "watch" notes. An artwork library page lists what has been considered.
+
+**Validation.**
+
+- **CI** (all passing):
+  - pgTAP: the Phase 4 suite covers default providers, eligibility and role gates, rights and threshold consistency for passes, restricted licenses, duplicate candidates, the 24-candidate cap, disabled providers, idempotency, the upsert and evidence trail, immutability and tenancy.
+  - 26 unit tests on artwork: normalization, transport (allowlist, http, size, timeout, 429/5xx/403), interpretation and AI fallback, and ranker determinism, dedupe, cooldown and crop.
+  - A browser journey: verify, then find artwork, then the ranked panel with public-domain wheat paintings, then the library, with axe checks.
+- **Live check** (11 December 2026, one-off and not part of CI). AIC returned 12 candidates for a harvest quotation, and the top three (Monet's wheat stacks) passed every gate with eligible rights. Cleveland returned 10 CC0 works after the per-term fix. The AIC image service returns 403 to scripted clients unless they send the documented `AIC-User-Agent` header; with it, 1686 px images are served. The Phase 5 renderer must send that header and must not imitate a browser.
+- **Calibration.** 38 labeled pairs on real metadata, including 6 deliberately misleading pairs and 2 rights failures. There are **zero rights false passes and zero misleading pairs accepted**, and both are asserted in tests. Agreement with the labels is **73.7%**, below the §4 target of 85%. Nine of the ten disagreements are conservative false rejects (two matched motifs score 65, under the semantic threshold of 75). The other is one false accept: fishing boats for a storm quotation, a weak pair rather than a misleading one. The labels are provisional, written by the implementer. They were not tuned against beyond one genuine bug fix, where department names had been classifying paintings as objects.
+
+**Decisions introduced.**
+
+- **Synchronous matching.** A match run executes inside the request with strict budgets (metadata only, 12 per provider, 8 s per provider, at most 24 candidates) until the job queue exists (Phase 9). It returns 201 with the run summary instead of a 202 job receipt.
+- **Interpretation.** The lexicon interpreter is the default until an AI provider is benchmarked and configured.
+- **Deferred duplicate detection.** Cross-provider perceptual-hash duplicates need image bytes and move to the Phase 5 renderer. Phase 4 catches duplicates by object ID and normalized title and artist metadata.
+- **Destination cooldown.** The cooldown history arrives with publications (Phase 8); until then nothing counts as recently used.
+
+**Outstanding before formal exit.**
+
+- The maintainer reviews or replaces the calibration labels (`tests/fixtures/artwork/calibration.ts`).
+- Either a model-assisted semantic scorer behind `lib/ai`, or a reviewed change to the semantic rubric, must reach at least 85% agreement without admitting any rights failure.
+- Apply the migration to staging and production, and merge.
+
+**Next phase:** Phase 5, the poster generation engine.
+
 **Objective and prerequisites.** Pair eligible quotes with meaningful reusable art using Phase 3 evidence and approved APIs.
 
 **Scope, tasks and files.** Build `lib/artwork/`, `lib/ai/`, ranker, cache and rights migrations. Implement AIC then Cleveland, optional Met and Commons behind config. Capture license evidence and motif rationale and support deterministic query fallback.
