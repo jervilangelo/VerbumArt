@@ -61,7 +61,7 @@ test("an editor adds a quotation and verifies it word for word", async ({ page }
   await expect(list).toContainText(LAMP);
   await expect(list).toContainText("Needs review");
 
-  await list.getByRole("link", { name: new RegExp("A small lamp") }).click();
+  await list.locator("a", { hasText: "A small lamp" }).click();
   await expect(page.getByTestId("block-reasons")).toContainText("Not verified");
   await expectAccessible(page);
 
