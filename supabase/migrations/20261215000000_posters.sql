@@ -57,6 +57,8 @@ alter table public.generated_posters enable row level security;
 
 revoke all on table public.poster_templates, public.generated_posters from anon, authenticated;
 grant select on table public.poster_templates, public.generated_posters to authenticated;
+-- The worker reads what it registered. Explicit, so local (no auto-exposure) and hosted projects agree.
+grant select on table public.poster_templates, public.generated_posters to service_role;
 
 create policy poster_templates_select on public.poster_templates for select to authenticated
   using (private.has_role(workspace_id, 'viewer'));
