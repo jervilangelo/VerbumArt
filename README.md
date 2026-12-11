@@ -13,17 +13,19 @@ VerbumArt is an open-source project for turning verified quotations into artwork
 
 ## Project status
 
-VerbumArt is in early development. Phase 0 (brand identity) and Phase 1 (application foundation) are complete, and the shell is live at [verbumart.vercel.app](https://verbumart.vercel.app). See the [master plan](MASTER_PLAN.md) for the roadmap and [contributor instructions](AGENTS.md) for working rules.
+VerbumArt is in early development. Phase 0 (brand identity) and Phase 1 (application foundation) are complete, and Phase 2 (accounts and workspaces) is implemented. The app is deployed at [verbumart.vercel.app](https://verbumart.vercel.app). See the [master plan](MASTER_PLAN.md) for the roadmap and [contributor instructions](AGENTS.md) for working rules.
 
 **What works today:**
 
-- A Next.js web shell with the VerbumArt identity: a public landing page, accessible light and dark themes that follow the system or a manual choice, responsive layout down to 375 px, and branded not-found and error pages.
-- Health endpoints: `GET /api/v1/health/live` and `GET /api/v1/health/ready`. Readiness probes the Supabase database with a 2-second timeout and returns 503 when it cannot reach it.
-- Environment validation when the server starts. Misconfiguration fails fast, including crossed Vercel environment mappings and secret keys placed in browser-visible variables.
-- Local Supabase configuration with a first migration (the readiness probe function).
-- CI on GitHub Actions: lint, typecheck, unit tests, production build, browser smoke and accessibility checks, and a database job that resets a local Supabase and checks readiness against it.
+- **Accounts.** Sign up with email and password (12 characters or more), confirm by email, sign in, reset your password, and sign out.
+- **Workspaces.** Create one per publication, switch between them, rename it, set its time zone, and delete it (owners only, after signing in again).
+- **Roles.** Viewer, editor, admin and owner, plus a separate publishing grant for editors. Admins manage viewers and editors, owners manage everyone, and a workspace always keeps at least one owner.
+- **Invitations.** Admins create a one-time link for a specific email address and share it themselves. It expires after 7 days.
+- **Poster branding.** Branding is saved as revisions (colours, fonts, watermark and an optional logo), and an admin chooses which revision is active. Logos must be PNG, JPEG or WebP up to 2 MB, and are checked before use.
+- **REST API.** The same actions are available under `/api/v1`, plus health endpoints.
+- **Isolation.** The database enforces every rule with row-level security, so a workspace's data is invisible to non-members through the app, the API or direct database access.
 
-**Not built yet:** sign-in, workspaces and everything in the editorial pipeline below. The landing page says so.
+**Not built yet:** quotation sources and verification, artwork search, poster rendering, publishing and scheduling (Phases 3 to 9).
 
 ## Brand
 
@@ -55,6 +57,8 @@ pnpm db:status                 # copy "API URL" and "Publishable key" into .env.
 pnpm db:reset                  # reapplies supabase/migrations and supabase/seed.sql
 ```
 
+The local seed is generated from [`profiles/the-bruised-pilgrim/workspace.yaml`](profiles/the-bruised-pilgrim/workspace.yaml) (`pnpm seed:generate`). It creates the pilot workspace with publishing disabled and a local-only owner account: `pilot-owner@verbumart.local` / `verbumart-local-only`. Seeds never run against hosted projects. Locally, sign-ups don't need email confirmation.
+
 ### Commands
 
 | Command | What it does |
@@ -68,6 +72,10 @@ pnpm db:reset                  # reapplies supabase/migrations and supabase/seed
 | `pnpm test:e2e` | Playwright browser smoke and accessibility tests against a production build (`tests/e2e/`). Run `pnpm build` and `pnpm exec playwright install chromium` first |
 | `pnpm brand:sync` / `pnpm brand:check` | Copy brand masters into `app/` and `public/brand/`, or fail if a copy has drifted |
 | `pnpm db:start` / `db:stop` / `db:reset` / `db:status` | Local Supabase via the CLI |
+| `pnpm db:test` / `pnpm db:lint` | pgTAP database tests (`supabase/tests/database/`) and function linting against the local database |
+| `pnpm db:types` | Regenerate `lib/supabase/database.types.ts` from the local schema (CI fails if it is stale) |
+| `pnpm test:integration` | Data API isolation tests against a running local Supabase (`INTEGRATION=1`) |
+| `pnpm seed:generate` | Rebuild `supabase/seed.sql` from the pilot workspace profile |
 | `pnpm check` | Brand check, format check, lint, typecheck, unit tests and build in one go |
 
 ### Environment variables
@@ -97,6 +105,7 @@ Phase 1 needs no server secrets. Never commit `.env.local` or any real key.
   ```
 
 - **Smoke check:** `curl https://verbumart.vercel.app/api/v1/health/ready` should return `{"status":"ok","checks":{"database":"ok"}}`.
+- **Auth settings per hosted project** (Supabase dashboard, Authentication): set the Site URL to the deployment, add `<site>/**` to the redirect URLs (staging also needs the preview pattern `https://verbumart-*-jervilangelo.vercel.app/**`), and set the minimum password length to 12. Email links return through `/api/v1/auth/callback`. Supabase's built-in email is rate-limited; configure custom SMTP for regular use.
 
 ## Planned workflow
 
@@ -117,7 +126,7 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | Area | Technology | Status |
 |---|---|---|
 | Web | Next.js 16 (App Router), TypeScript (strict), Tailwind CSS 4, shadcn/ui, Vercel | In use |
-| Data and identity | Supabase PostgreSQL, Auth, Storage, Row Level Security and Cron | Staging and production projects with the first migration; Auth and data from Phase 2 |
+| Data and identity | Supabase PostgreSQL, Auth, Storage, Row Level Security and Cron | Auth, workspaces, roles, branding and private storage; Cron from Phase 9 |
 | Worker and rendering | GitHub Actions initially, Playwright with HTML/CSS, optional Pillow and Docker | Planned |
 | Editorial intelligence | Pluggable AI and museum data adapters, optional OpenCLIP | Planned |
 | Publishing | Facebook Graph API for Pages | Planned |
@@ -128,7 +137,7 @@ Workspaces will define their own providers, topics, typography, templates, sched
 |---|---|---|
 | 0 | Brand identity, logo assets and design guidelines | Done (trademark search open) |
 | 1 | Application foundation | Done, deployed to Vercel with staging and production databases |
-| 2 | Authentication and workspaces | Next |
+| 2 | Authentication and workspaces | Implemented; production rollout pending |
 | 3–6 | Quote verification, artwork matching, poster rendering and quality assurance | Planned |
 | 7–9 | Dashboard, Facebook publishing and autonomous scheduling | Planned |
 | 10–11 | Testing, security, optimization and open-source release | Planned |

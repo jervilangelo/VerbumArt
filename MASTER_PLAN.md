@@ -1,7 +1,7 @@
 # VerbumArt master plan
 
 **Create. Curate. Publish. Automatically.**
-Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 2 (Phases 0–1 implemented, see §11)
+Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 2, implemented and awaiting production rollout (Phases 0–1 complete, see §11)
 
 ## 1. Product and decision status
 
@@ -423,7 +423,7 @@ At one final 1.5 MB PNG daily, estimate 45 MB per 30 days and ~548 MB annually. 
 
 ## 11. Development roadmap
 
-Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task. Phases 0 and 1 are implemented (status notes in each phase); Phase 2 is next.
+Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task. Phases 0 and 1 are complete and Phase 2 is implemented (status notes in each phase); Phase 3 is next.
 
 ### Phase 0 — Brand identity and design foundation
 
@@ -481,6 +481,58 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 **Deliverables, tests and exit.** Clean checkout installs, lints, typechecks, builds and boots with documented prerequisites. Local DB reset succeeds and staging smoke checks health with production secrets absent. Add fixture-only browser smoke and failed database readiness test. Exit with matching CI/runtime Node and deploy regions verified. Risk is preview/staging credential bleed. Use separate env mappings and deployment checks.
 
 ### Phase 2 — Authentication and workspaces
+
+**Status (11 December 2026): implemented and validated in CI and staging; production rollout awaiting approval.** Delivered:
+
+- **Auth.** Supabase SSR sessions (`lib/supabase/`), with `proxy.ts` refreshing cookies via `getClaims()`. Pages, route handlers and RLS each verify the session independently. Email and password sign-up (12-character minimum), sign-in, reset, update-password and sign-out run as server actions. The PKCE/`token_hash` callback is `GET /api/v1/auth/callback` with validated local return paths. Re-authentication (`/auth?mode=reauth`) satisfies the fresh-identity check (JWT `amr` within 10 minutes) required for deletion.
+- **Schema** (`20261212000000_identity_and_workspaces.sql`). Tables: `profiles` (created by an `auth.users` trigger), `workspaces`, `workspace_members`, `workspace_invites`, `asset_uploads`, `branding_configs` and `execution_logs`, with composite tenant FKs, CHECKs and `version` columns.
+  - **Deny by default.** Every grant is revoked from `anon` and `authenticated`. Authenticated users get SELECT under RLS only. Invite token and email digests are column-hidden. No function in `public` or `private` is executable by `anon` except `readiness_probe`.
+  - **Writes go through hardened `SECURITY DEFINER` RPCs** with an empty `search_path`. Each one locks the workspace row, derives the caller from `auth.uid()`, checks role and state, and writes a `security` audit record for role, invite and deletion events.
+- **Roles (§5).** The ranks are viewer, editor, admin and owner, and editors can hold a separate `can_publish` grant (P). Admins manage only viewers and editors and cannot grant admin or owner. Last-owner protection applies to demotion and removal. Concurrency is optimistic: member, workspace and profile changes check `version`, and branding activation checks `policy_version`.
+  - Invitations hold a 256-bit token shown once; only SHA-256 digests are stored. Each invitation is bound to a verified email, lasts 7 days, is single-use, and is replaced by a newer invitation to the same address. Links carry the token in the URL fragment.
+  - Unknown, deleted and foreign workspaces all return 404.
+- **Branding and uploads.** Branding revisions are immutable. Editors create them and admins activate them, which bumps `policy_version`. The DB validator restricts colours to hex and fonts to an allowlist of six OFL families.
+  - The private `workspace-assets` bucket holds PNG, JPEG or WebP files up to 2 MB; SVG is rejected. Uploads are reservation-scoped: the storage INSERT policy admits only the reserving editor's exact pending path. Signed upload URLs are used, and five-minute signed preview URLs.
+  - Completion re-downloads the object and verifies its SHA-256 and file signature before the database accepts it, checking size and MIME against storage metadata.
+- **REST (§8)** under `/api/v1`:
+  - `me` and `workspaces` (with `{id}`)
+  - `members`, `invites` and `invites/accept`
+  - `branding` and `activate`
+  - `assets/uploads` and `complete`
+  - `auth/logout`
+
+  Mutations require a same-origin `Origin`, checked against the request URL and the proxied host. JSON bodies are strict and capped at 64 KiB. Errors use the `{error:{code,message,requestId,fields?}}` envelope, mapped from RPC `PTnnn` codes, and responses are `no-store`.
+- **UI.**
+  - `/auth` and `/auth/update-password`
+  - `/workspaces`, `/invite` and `/account`
+  - `/w/:slug` (overview), `/w/:slug/settings` (general and danger zone), `/w/:slug/settings/members` (roster, roles, publisher grant, invitations) and `/w/:slug/settings/brand` (revisions, verified logo upload, preview, activation)
+- **Pilot profile.** `profiles/the-bruised-pilgrim/workspace.yaml` is validated by `lib/workspace-config/` (schema version 1, strict, no secrets). `pnpm seed:generate` turns it into the local `supabase/seed.sql`, with a fixture owner and publishing forced off. A unit test fails if the seed drifts.
+
+**Validation.**
+
+- **CI on local Supabase** (all passing, branch `phase-2-auth-workspaces`):
+  - `supabase db lint`.
+  - 109 pgTAP assertions covering the role matrix, cross-tenant denial for reads and RPCs, escalation attempts, last owner, version conflicts, fresh-session deletion, the invite lifecycle, storage reservation policies, deny-by-default grants, RLS on every table and `search_path` on every definer function.
+  - A generated-types drift check.
+  - 8 Data API isolation tests with real sessions.
+  - 31 Playwright tests: sign-up, reload persistence, workspace creation, duplicate slug, invitation create, accept and reuse, editor 403 through the API, cross-origin 403, outsider 404 through pages and the API, publisher grant, last owner, branding revision with a verified logo, activation, disguised-file rejection, the seeded pilot owner, sign-out and wrong-password handling, with axe WCAG 2.2 AA checks on the new screens.
+  - 97 unit tests, plus lint, typecheck and build.
+- **Staging.** The migration is applied. Read-only checks confirm zero direct write grants, zero `anon` grants or function execution, RLS on every table and a private bucket. The branch preview returns readiness 200, 401 from `/api/v1/workspaces` and `/api/v1/me` when signed out, renders the sign-up page, and redirects protected pages to `/auth?next=…`.
+
+**Decisions introduced.**
+
+- **Server actions vs REST.** UI mutations are server actions, which have built-in origin checks, and they share domain services (`lib/workspaces/service.ts`) with the REST handlers.
+- **No in-app invitation email.** Invitation links are copied and shared manually, so no email provider is needed yet.
+- **Font uploads.** Branding fonts are restricted to bundled OFL families. Licensed font uploads move to Phase 5 with the renderer.
+- **`workspaces.active_branding_id`.** This column, protected by a composite FK, records the active revision instead of storing it in `policy`.
+- **Deferred.** The 30-day workspace purge, sweeping of unreferenced uploads, invite purge and distributed rate limits are deferred to Phase 9 and Vercel Firewall rules. Account deletion, session management and export are deferred to Phase 7.
+
+**Outstanding.**
+
+- Apply the migration to production, then merge to `main`.
+- In each hosted Supabase project, set Auth **Site URL** and **Redirect URLs** to the deployment (production `https://verbumart.vercel.app/**`; staging also `https://verbumart-*-jervilangelo.vercel.app/**`), and raise the minimum password length to 12.
+- Confirm that confirmation emails arrive. Supabase's built-in email is rate-limited and may only deliver to project team members; configure custom SMTP if not.
+- **Next phase:** Phase 3, quotation research and verification.
 
 **Objective and prerequisites.** Enable isolated workspace sessions after Phase 1.
 
