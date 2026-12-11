@@ -1,7 +1,7 @@
 # VerbumArt master plan
 
 **Create. Curate. Publish. Automatically.**
-Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 3 (Phases 0–2 complete, see §11)
+Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 4 (Phases 0–3 complete, see §11)
 
 ## 1. Product and decision status
 
@@ -423,7 +423,7 @@ At one final 1.5 MB PNG daily, estimate 45 MB per 30 days and ~548 MB annually. 
 
 ## 11. Development roadmap
 
-Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task. Phases 0–2 are complete (status notes in each phase); Phase 3 is in progress.
+Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task. Phases 0–3 are complete (status notes in each phase); Phase 4 is in progress.
 
 ### Phase 0 — Brand identity and design foundation
 
@@ -542,7 +542,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 3 — Quotation research and verification
 
-**Status (11 December 2026): implemented and validated in CI.** Delivered:
+**Status (11 December 2026): complete and deployed to production.** Delivered:
 
 - **Schema** (`20261213000000_quotations.sql`):
   - `quotation_sources` records an access mode and permissions (`automatedAccess` and `reuse`, each unknown, granted or denied, with an evidence URL). A CHECK makes automated modes impossible without granted access. Every workspace gets a default manual-entry source.
@@ -586,7 +586,9 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 - **Verification is an editor's offline review.** Automated edition lookup needs licensed primary sources and the queue.
 - **Fingerprint authority.** Fingerprints are computed in SQL, which is authoritative, and mirrored in TypeScript for near-duplicate hints. Parity is enforced by tests.
 
-**Outstanding.** Apply the migration to staging and production, and merge. Destination-level deduplication of consumed quotations (§4.4) needs publications (Phase 8). **Next phase:** Phase 4, artwork intelligence.
+**Rollout.** The migration is applied to staging and production; read-only checks show no direct writes, no anon grants or function execution, RLS on every table and a manual source in every workspace. `main` is at `acea014`. Production smoke: readiness 200, quote pages redirect to sign-in and the quote API returns 401 when signed out.
+
+**Outstanding.** Destination-level deduplication of consumed quotations (§4.4) needs publications (Phase 8). **Next phase:** Phase 4, artwork intelligence.
 
 **Objective and prerequisites.** Produce auditable quote evidence after Phase 2.
 
