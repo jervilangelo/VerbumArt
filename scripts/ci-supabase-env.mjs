@@ -18,7 +18,13 @@ function* entries(value, path = []) {
   if (value && typeof value === "object") {
     for (const [key, child] of Object.entries(value)) yield* entries(child, [...path, key]);
   } else if (typeof value === "string") {
-    yield [path.join(".").toUpperCase().replace(/[^A-Z0-9]+/g, "_"), value];
+    yield [
+      path
+        .join(".")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, "_"),
+      value,
+    ];
   }
 }
 

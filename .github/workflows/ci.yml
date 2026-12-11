@@ -78,8 +78,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Start local Supabase (database and Data API only)
-        run: pnpm exec supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Start local Supabase (database, Auth and Data API)
+        run: pnpm exec supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Reset database from migrations and seed
         run: pnpm exec supabase db reset
