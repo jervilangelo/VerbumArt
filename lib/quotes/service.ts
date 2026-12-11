@@ -25,6 +25,19 @@ function check<T>(result: PostgrestSingleResponse<T>): T {
   return result.data;
 }
 
+/** Includes a defaulted RPC argument only when it has a value, so SQL applies its default. */
+function optional<K extends string>(key: K, value: string | null | undefined): Partial<Record<K, string>> {
+  return value ? ({ [key]: value } as Record<K, string>) : {};
+}
+
+/**
+ * Passes SQL NULL for a nullable RPC argument. Generated types describe every argument as
+ * non-null, but PostgREST and these functions accept NULL where the migration allows it.
+ */
+function sqlNull(value: string | null | undefined): string {
+  return value ?? (null as unknown as string);
+}
+
 const asObject = (value: Json): Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
 const asStrings = (value: Json): string[] =>
@@ -108,7 +121,7 @@ export async function createSource(
       p_workspace_id: workspaceId,
       p_name: input.name,
       p_adapter: input.adapter,
-      p_base_url: input.baseUrl ?? null,
+      p_base_url: sqlNull(input.baseUrl),
       p_access_mode: input.accessMode,
       p_permissions: permissionsJson(input.permissions),
     }),
@@ -136,7 +149,7 @@ export async function updateSource(
       p_source_id: sourceId,
       p_expected_version: input.version,
       p_name: input.name,
-      p_base_url: input.baseUrl ?? null,
+      p_base_url: sqlNull(input.baseUrl),
       p_access_mode: input.accessMode,
       p_permissions: permissionsJson(input.permissions),
       p_enabled: input.enabled,
@@ -303,10 +316,10 @@ export async function createQuote(supabase: AppSupabaseClient, workspaceId: stri
       p_source_id: input.sourceId,
       p_raw_text: input.rawText,
       p_claimed_author: input.claimedAuthor,
-      p_work: input.work ?? null,
-      p_edition: input.edition ?? null,
-      p_locator: input.locator ?? null,
-      p_source_url: input.sourceUrl ?? null,
+      ...optional("p_work", input.work),
+      ...optional("p_edition", input.edition),
+      ...optional("p_locator", input.locator),
+      ...optional("p_source_url", input.sourceUrl),
       p_language: input.language,
       p_topics: input.topics,
     }),
@@ -344,10 +357,10 @@ export async function reviseQuote(
       p_quote_id: quoteId,
       p_raw_text: input.rawText,
       p_claimed_author: input.claimedAuthor,
-      p_work: input.work ?? null,
-      p_edition: input.edition ?? null,
-      p_locator: input.locator ?? null,
-      p_source_url: input.sourceUrl ?? null,
+      ...optional("p_work", input.work),
+      ...optional("p_edition", input.edition),
+      ...optional("p_locator", input.locator),
+      ...optional("p_source_url", input.sourceUrl),
       p_language: input.language,
       p_topics: input.topics,
     }),
@@ -380,7 +393,7 @@ export async function verifyQuote(
     await supabase.rpc("record_quote_verification", {
       p_quote_id: quoteId,
       p_status: record.status,
-      p_display_text: record.displayText,
+      p_display_text: sqlNull(record.displayText),
       p_citation: record.citation as Json,
       p_evidence: record.evidence as Json,
       p_reuse_status: record.reuseStatus,

@@ -17,6 +17,8 @@ const enabled = Boolean(url && key && process.env.INTEGRATION === "1");
 const run = Date.now().toString(36);
 
 type Client = SupabaseClient<Database>;
+/** Generated RPC types are non-null; the functions accept SQL NULL where the migration allows. */
+const SQL_NULL = null as unknown as string;
 
 describe.skipIf(!enabled)("quotation fixtures through the database", () => {
   let client: Client;
@@ -30,7 +32,7 @@ describe.skipIf(!enabled)("quotation fixtures through the database", () => {
       p_workspace_id: workspaceId,
       p_name: name,
       p_adapter: "manual",
-      p_base_url: null,
+      p_base_url: SQL_NULL,
       p_access_mode: "manual",
       p_permissions: { automatedAccess: "unknown", reuse: "unknown" },
     });
@@ -47,10 +49,10 @@ describe.skipIf(!enabled)("quotation fixtures through the database", () => {
       p_source_id: sourceId,
       p_raw_text: c.rawText,
       p_claimed_author: c.claimedAuthor,
-      p_work: c.work,
-      p_edition: c.edition,
-      p_locator: c.locator,
-      p_source_url: c.sourceUrl,
+      p_work: c.work ?? undefined,
+      p_edition: c.edition ?? undefined,
+      p_locator: c.locator ?? undefined,
+      p_source_url: c.sourceUrl ?? undefined,
       p_external_key: c.externalKey,
       p_language: c.language,
       p_topics: c.topics,
@@ -70,7 +72,7 @@ describe.skipIf(!enabled)("quotation fixtures through the database", () => {
       const verified = await client.rpc("record_quote_verification", {
         p_quote_id: insert.data.id,
         p_status: record.status,
-        p_display_text: record.displayText,
+        p_display_text: record.displayText ?? SQL_NULL,
         p_citation: record.citation as Json,
         p_evidence: record.evidence as Json,
         p_reuse_status: record.reuseStatus,
@@ -100,7 +102,7 @@ describe.skipIf(!enabled)("quotation fixtures through the database", () => {
         p_source_id: sourceId,
         p_expected_version: 1,
         p_name: `Disabled ${fixture.id}`,
-        p_base_url: null,
+        p_base_url: SQL_NULL,
         p_access_mode: "manual",
         p_permissions: { automatedAccess: "unknown", reuse: "unknown" },
         p_enabled: false,

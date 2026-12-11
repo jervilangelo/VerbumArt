@@ -3,208 +3,6 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      authors: {
-        Row: {
-          aliases: Json;
-          authority_url: string | null;
-          birth_year: number | null;
-          created_at: string;
-          death_year: number | null;
-          display_name: string;
-          id: string;
-          identity_key: string;
-          workspace_id: string;
-        };
-        Insert: {
-          aliases?: Json;
-          authority_url?: string | null;
-          birth_year?: number | null;
-          created_at?: string;
-          death_year?: number | null;
-          display_name?: string;
-          id?: string;
-          identity_key?: string;
-          workspace_id?: string;
-        };
-        Update: {
-          aliases?: Json;
-          authority_url?: string | null;
-          birth_year?: number | null;
-          created_at?: string;
-          death_year?: number | null;
-          display_name?: string;
-          id?: string;
-          identity_key?: string;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      quotation_sources: {
-        Row: {
-          access_mode: string;
-          adapter: string;
-          base_url: string | null;
-          checked_at: string | null;
-          created_at: string;
-          enabled: boolean;
-          id: string;
-          name: string;
-          permissions: Json;
-          settings: Json;
-          updated_at: string;
-          version: number;
-          workspace_id: string;
-        };
-        Insert: {
-          access_mode?: string;
-          adapter?: string;
-          base_url?: string | null;
-          checked_at?: string | null;
-          created_at?: string;
-          enabled?: boolean;
-          id?: string;
-          name?: string;
-          permissions?: Json;
-          settings?: Json;
-          updated_at?: string;
-          version?: number;
-          workspace_id?: string;
-        };
-        Update: {
-          access_mode?: string;
-          adapter?: string;
-          base_url?: string | null;
-          checked_at?: string | null;
-          created_at?: string;
-          enabled?: boolean;
-          id?: string;
-          name?: string;
-          permissions?: Json;
-          settings?: Json;
-          updated_at?: string;
-          version?: number;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      quotation_verifications: {
-        Row: {
-          checked_at: string;
-          created_at: string;
-          display_text: string | null;
-          evidence: Json;
-          id: string;
-          quote_id: string;
-          resolved_citation: Json;
-          reuse_status: string;
-          reviewer_id: string | null;
-          scope: Json;
-          seq: number;
-          status: string;
-          verifier_version: string;
-          workspace_id: string;
-        };
-        Insert: {
-          checked_at?: string;
-          created_at?: string;
-          display_text?: string | null;
-          evidence?: Json;
-          id?: string;
-          quote_id?: string;
-          resolved_citation?: Json;
-          reuse_status?: string;
-          reviewer_id?: string | null;
-          scope?: Json;
-          status?: string;
-          verifier_version?: string;
-          workspace_id?: string;
-        };
-        Update: {
-          checked_at?: string;
-          created_at?: string;
-          display_text?: string | null;
-          evidence?: Json;
-          id?: string;
-          quote_id?: string;
-          resolved_citation?: Json;
-          reuse_status?: string;
-          reviewer_id?: string | null;
-          scope?: Json;
-          status?: string;
-          verifier_version?: string;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      quotations: {
-        Row: {
-          author_id: string | null;
-          claimed_author: string;
-          created_at: string;
-          created_by: string | null;
-          edition: string | null;
-          external_key: string | null;
-          id: string;
-          language: string;
-          locator: string | null;
-          normalized_hash: string;
-          raw_text: string;
-          retired_at: string | null;
-          retired_reason: string | null;
-          retrieved_at: string;
-          source_id: string;
-          source_url: string | null;
-          supersedes_id: string | null;
-          topics: Json;
-          work: string | null;
-          workspace_id: string;
-        };
-        Insert: {
-          author_id?: string | null;
-          claimed_author?: string;
-          created_at?: string;
-          created_by?: string | null;
-          edition?: string | null;
-          external_key?: string | null;
-          id?: string;
-          language?: string;
-          locator?: string | null;
-          normalized_hash?: string;
-          raw_text?: string;
-          retired_at?: string | null;
-          retired_reason?: string | null;
-          retrieved_at?: string;
-          source_id?: string;
-          source_url?: string | null;
-          supersedes_id?: string | null;
-          topics?: Json;
-          work?: string | null;
-          workspace_id?: string;
-        };
-        Update: {
-          author_id?: string | null;
-          claimed_author?: string;
-          created_at?: string;
-          created_by?: string | null;
-          edition?: string | null;
-          external_key?: string | null;
-          id?: string;
-          language?: string;
-          locator?: string | null;
-          normalized_hash?: string;
-          raw_text?: string;
-          retired_at?: string | null;
-          retired_reason?: string | null;
-          retrieved_at?: string;
-          source_id?: string;
-          source_url?: string | null;
-          supersedes_id?: string | null;
-          topics?: Json;
-          work?: string | null;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
       asset_uploads: {
         Row: {
           content_type: string;
@@ -259,6 +57,51 @@ export type Database = {
           },
           {
             foreignKeyName: "asset_uploads_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      authors: {
+        Row: {
+          aliases: NonNullable<Json>;
+          authority_url: string | null;
+          birth_year: number | null;
+          created_at: string;
+          death_year: number | null;
+          display_name: string;
+          id: string;
+          identity_key: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          aliases?: NonNullable<Json>;
+          authority_url?: string | null;
+          birth_year?: number | null;
+          created_at?: string;
+          death_year?: number | null;
+          display_name: string;
+          id?: string;
+          identity_key: string;
+          workspace_id: string;
+        };
+        Update: {
+          aliases?: NonNullable<Json>;
+          authority_url?: string | null;
+          birth_year?: number | null;
+          created_at?: string;
+          death_year?: number | null;
+          display_name?: string;
+          id?: string;
+          identity_key?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "authors_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
@@ -410,6 +253,257 @@ export type Database = {
           version?: number;
         };
         Relationships: [];
+      };
+      quotation_sources: {
+        Row: {
+          access_mode: string;
+          adapter: string;
+          base_url: string | null;
+          checked_at: string | null;
+          created_at: string;
+          enabled: boolean;
+          id: string;
+          name: string;
+          permissions: NonNullable<Json>;
+          settings: NonNullable<Json>;
+          updated_at: string;
+          version: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          access_mode?: string;
+          adapter: string;
+          base_url?: string | null;
+          checked_at?: string | null;
+          created_at?: string;
+          enabled?: boolean;
+          id?: string;
+          name: string;
+          permissions?: NonNullable<Json>;
+          settings?: NonNullable<Json>;
+          updated_at?: string;
+          version?: number;
+          workspace_id: string;
+        };
+        Update: {
+          access_mode?: string;
+          adapter?: string;
+          base_url?: string | null;
+          checked_at?: string | null;
+          created_at?: string;
+          enabled?: boolean;
+          id?: string;
+          name?: string;
+          permissions?: NonNullable<Json>;
+          settings?: NonNullable<Json>;
+          updated_at?: string;
+          version?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quotation_sources_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      quotation_verifications: {
+        Row: {
+          checked_at: string;
+          created_at: string;
+          display_text: string | null;
+          evidence: NonNullable<Json>;
+          id: string;
+          quote_id: string;
+          resolved_citation: NonNullable<Json>;
+          reuse_status: string;
+          reviewer_id: string | null;
+          scope: NonNullable<Json>;
+          seq: number;
+          status: string;
+          verifier_version: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          checked_at?: string;
+          created_at?: string;
+          display_text?: string | null;
+          evidence?: NonNullable<Json>;
+          id?: string;
+          quote_id: string;
+          resolved_citation?: NonNullable<Json>;
+          reuse_status: string;
+          reviewer_id?: string | null;
+          scope?: NonNullable<Json>;
+          seq?: never;
+          status: string;
+          verifier_version: string;
+          workspace_id: string;
+        };
+        Update: {
+          checked_at?: string;
+          created_at?: string;
+          display_text?: string | null;
+          evidence?: NonNullable<Json>;
+          id?: string;
+          quote_id?: string;
+          resolved_citation?: NonNullable<Json>;
+          reuse_status?: string;
+          reviewer_id?: string | null;
+          scope?: NonNullable<Json>;
+          seq?: never;
+          status?: string;
+          verifier_version?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quotation_verifications_reviewer_id_fkey";
+            columns: ["reviewer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quotation_verifications_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quotation_verifications_workspace_id_quote_id_fkey";
+            columns: ["workspace_id", "quote_id"];
+            isOneToOne: false;
+            referencedRelation: "quotation_overview";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "quotation_verifications_workspace_id_quote_id_fkey";
+            columns: ["workspace_id", "quote_id"];
+            isOneToOne: false;
+            referencedRelation: "quotations";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      quotations: {
+        Row: {
+          author_id: string | null;
+          claimed_author: string;
+          created_at: string;
+          created_by: string | null;
+          edition: string | null;
+          external_key: string | null;
+          id: string;
+          language: string;
+          locator: string | null;
+          normalized_hash: string;
+          raw_text: string;
+          retired_at: string | null;
+          retired_reason: string | null;
+          retrieved_at: string;
+          source_id: string;
+          source_url: string | null;
+          supersedes_id: string | null;
+          topics: NonNullable<Json>;
+          work: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          claimed_author: string;
+          created_at?: string;
+          created_by?: string | null;
+          edition?: string | null;
+          external_key?: string | null;
+          id?: string;
+          language?: string;
+          locator?: string | null;
+          normalized_hash: string;
+          raw_text: string;
+          retired_at?: string | null;
+          retired_reason?: string | null;
+          retrieved_at?: string;
+          source_id: string;
+          source_url?: string | null;
+          supersedes_id?: string | null;
+          topics?: NonNullable<Json>;
+          work?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          author_id?: string | null;
+          claimed_author?: string;
+          created_at?: string;
+          created_by?: string | null;
+          edition?: string | null;
+          external_key?: string | null;
+          id?: string;
+          language?: string;
+          locator?: string | null;
+          normalized_hash?: string;
+          raw_text?: string;
+          retired_at?: string | null;
+          retired_reason?: string | null;
+          retrieved_at?: string;
+          source_id?: string;
+          source_url?: string | null;
+          supersedes_id?: string | null;
+          topics?: NonNullable<Json>;
+          work?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quotations_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_author_id_fkey";
+            columns: ["workspace_id", "author_id"];
+            isOneToOne: false;
+            referencedRelation: "authors";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_source_id_fkey";
+            columns: ["workspace_id", "source_id"];
+            isOneToOne: false;
+            referencedRelation: "quotation_sources";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_supersedes_id_fkey";
+            columns: ["workspace_id", "supersedes_id"];
+            isOneToOne: false;
+            referencedRelation: "quotation_overview";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_supersedes_id_fkey";
+            columns: ["workspace_id", "supersedes_id"];
+            isOneToOne: false;
+            referencedRelation: "quotations";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
       };
       workspace_invites: {
         Row: {
@@ -591,102 +685,68 @@ export type Database = {
         Row: {
           author_id: string | null;
           block_reasons: string[] | null;
-          claimed_author: string | null;
-          created_at: string | null;
+          claimed_author: string;
+          created_at: string;
           display_text: string | null;
           edition: string | null;
           eligible: boolean | null;
-          id: string | null;
-          language: string | null;
+          id: string;
+          language: string;
           locator: string | null;
-          normalized_hash: string | null;
-          raw_text: string | null;
+          normalized_hash: string;
+          raw_text: string;
           retired_at: string | null;
           reuse_status: string | null;
-          source_id: string | null;
+          source_id: string;
           supersedes_id: string | null;
-          topics: Json | null;
+          topics: NonNullable<Json>;
           verification_id: string | null;
           verification_status: string | null;
           verified_at: string | null;
           work: string | null;
-          workspace_id: string | null;
+          workspace_id: string;
         };
-        Relationships: [];
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "quotations_workspace_id_author_id_fkey";
+            columns: ["workspace_id", "author_id"];
+            isOneToOne: false;
+            referencedRelation: "authors";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_source_id_fkey";
+            columns: ["workspace_id", "source_id"];
+            isOneToOne: false;
+            referencedRelation: "quotation_sources";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_supersedes_id_fkey";
+            columns: ["workspace_id", "supersedes_id"];
+            isOneToOne: false;
+            referencedRelation: "quotation_overview";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "quotations_workspace_id_supersedes_id_fkey";
+            columns: ["workspace_id", "supersedes_id"];
+            isOneToOne: false;
+            referencedRelation: "quotations";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
       };
     };
     Functions: {
-      create_quotation: {
-        Args: {
-          p_claimed_author: string;
-          p_edition?: string | null;
-          p_external_key?: string | null;
-          p_language?: string;
-          p_locator?: string | null;
-          p_raw_text: string;
-          p_retrieved_at?: string | null;
-          p_source_id: string;
-          p_source_url?: string | null;
-          p_topics?: Json;
-          p_work?: string | null;
-          p_workspace_id: string;
-        };
-        Returns: Database["public"]["Tables"]["quotations"]["Row"];
-      };
-      create_quotation_source: {
-        Args: {
-          p_access_mode: string;
-          p_adapter: string;
-          p_base_url: string | null;
-          p_name: string;
-          p_permissions: Json;
-          p_workspace_id: string;
-        };
-        Returns: Database["public"]["Tables"]["quotation_sources"]["Row"];
-      };
-      record_quote_verification: {
-        Args: {
-          p_citation: Json;
-          p_display_text: string | null;
-          p_evidence: Json;
-          p_quote_id: string;
-          p_reuse_status: string;
-          p_scope: Json;
-          p_status: string;
-          p_verifier_version: string;
-        };
-        Returns: Database["public"]["Tables"]["quotation_verifications"]["Row"];
-      };
-      retire_quotation: {
-        Args: { p_quote_id: string; p_reason: string };
-        Returns: Database["public"]["Tables"]["quotations"]["Row"];
-      };
-      revise_quotation: {
-        Args: {
-          p_claimed_author: string;
-          p_edition?: string | null;
-          p_language?: string;
-          p_locator?: string | null;
-          p_quote_id: string;
-          p_raw_text: string;
-          p_source_url?: string | null;
-          p_topics?: Json;
-          p_work?: string | null;
-        };
-        Returns: Database["public"]["Tables"]["quotations"]["Row"];
-      };
-      update_quotation_source: {
-        Args: {
-          p_access_mode: string;
-          p_base_url: string | null;
-          p_enabled: boolean;
-          p_expected_version: number;
-          p_name: string;
-          p_permissions: Json;
-          p_source_id: string;
-        };
-        Returns: Database["public"]["Tables"]["quotation_sources"]["Row"];
-      };
       accept_invite: {
         Args: { p_token: string };
         Returns: {
@@ -777,6 +837,81 @@ export type Database = {
           token: string;
         }[];
       };
+      create_quotation: {
+        Args: {
+          p_claimed_author: string;
+          p_edition?: string;
+          p_external_key?: string;
+          p_language?: string;
+          p_locator?: string;
+          p_raw_text: string;
+          p_retrieved_at?: string;
+          p_source_id: string;
+          p_source_url?: string;
+          p_topics?: Json;
+          p_work?: string;
+          p_workspace_id: string;
+        };
+        Returns: {
+          author_id: string | null;
+          claimed_author: string;
+          created_at: string;
+          created_by: string | null;
+          edition: string | null;
+          external_key: string | null;
+          id: string;
+          language: string;
+          locator: string | null;
+          normalized_hash: string;
+          raw_text: string;
+          retired_at: string | null;
+          retired_reason: string | null;
+          retrieved_at: string;
+          source_id: string;
+          source_url: string | null;
+          supersedes_id: string | null;
+          topics: NonNullable<Json>;
+          work: string | null;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "quotations";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      create_quotation_source: {
+        Args: {
+          p_access_mode: string;
+          p_adapter: string;
+          p_base_url: string;
+          p_name: string;
+          p_permissions: Json;
+          p_workspace_id: string;
+        };
+        Returns: {
+          access_mode: string;
+          adapter: string;
+          base_url: string | null;
+          checked_at: string | null;
+          created_at: string;
+          enabled: boolean;
+          id: string;
+          name: string;
+          permissions: NonNullable<Json>;
+          settings: NonNullable<Json>;
+          updated_at: string;
+          version: number;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "quotation_sources";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       create_workspace: {
         Args: { p_name: string; p_slug: string; p_timezone: string };
         Returns: {
@@ -802,6 +937,40 @@ export type Database = {
       };
       delete_workspace: { Args: { p_confirm_slug: string; p_workspace_id: string }; Returns: undefined };
       readiness_probe: { Args: Record<PropertyKey, never>; Returns: boolean };
+      record_quote_verification: {
+        Args: {
+          p_citation: Json;
+          p_display_text: string;
+          p_evidence: Json;
+          p_quote_id: string;
+          p_reuse_status: string;
+          p_scope: Json;
+          p_status: string;
+          p_verifier_version: string;
+        };
+        Returns: {
+          checked_at: string;
+          created_at: string;
+          display_text: string | null;
+          evidence: NonNullable<Json>;
+          id: string;
+          quote_id: string;
+          resolved_citation: NonNullable<Json>;
+          reuse_status: string;
+          reviewer_id: string | null;
+          scope: NonNullable<Json>;
+          seq: number;
+          status: string;
+          verifier_version: string;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "quotation_verifications";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       reject_asset_upload: { Args: { p_upload_id: string }; Returns: undefined };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
       reserve_asset_upload: {
@@ -829,6 +998,78 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "asset_uploads";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      retire_quotation: {
+        Args: { p_quote_id: string; p_reason: string };
+        Returns: {
+          author_id: string | null;
+          claimed_author: string;
+          created_at: string;
+          created_by: string | null;
+          edition: string | null;
+          external_key: string | null;
+          id: string;
+          language: string;
+          locator: string | null;
+          normalized_hash: string;
+          raw_text: string;
+          retired_at: string | null;
+          retired_reason: string | null;
+          retrieved_at: string;
+          source_id: string;
+          source_url: string | null;
+          supersedes_id: string | null;
+          topics: NonNullable<Json>;
+          work: string | null;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "quotations";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      revise_quotation: {
+        Args: {
+          p_claimed_author: string;
+          p_edition?: string;
+          p_language?: string;
+          p_locator?: string;
+          p_quote_id: string;
+          p_raw_text: string;
+          p_source_url?: string;
+          p_topics?: Json;
+          p_work?: string;
+        };
+        Returns: {
+          author_id: string | null;
+          claimed_author: string;
+          created_at: string;
+          created_by: string | null;
+          edition: string | null;
+          external_key: string | null;
+          id: string;
+          language: string;
+          locator: string | null;
+          normalized_hash: string;
+          raw_text: string;
+          retired_at: string | null;
+          retired_reason: string | null;
+          retrieved_at: string;
+          source_id: string;
+          source_url: string | null;
+          supersedes_id: string | null;
+          topics: NonNullable<Json>;
+          work: string | null;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "quotations";
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -867,6 +1108,38 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      update_quotation_source: {
+        Args: {
+          p_access_mode: string;
+          p_base_url: string;
+          p_enabled: boolean;
+          p_expected_version: number;
+          p_name: string;
+          p_permissions: Json;
+          p_source_id: string;
+        };
+        Returns: {
+          access_mode: string;
+          adapter: string;
+          base_url: string | null;
+          checked_at: string | null;
+          created_at: string;
+          enabled: boolean;
+          id: string;
+          name: string;
+          permissions: NonNullable<Json>;
+          settings: NonNullable<Json>;
+          updated_at: string;
+          version: number;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "quotation_sources";
           isOneToOne: true;
           isSetofReturn: false;
         };
