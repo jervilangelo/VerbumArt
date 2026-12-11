@@ -146,7 +146,7 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | 2 | Authentication and workspaces | Done, deployed |
 | 3 | Quotation research and verification | Done, deployed |
 | 4 | Artwork intelligence | Deployed; calibration under review |
-| 5 | Poster generation engine | Implemented; in-app rendering waits for the worker |
+| 5 | Poster generation engine | Deployed; in-app rendering waits for the worker |
 | 6 | Quality assurance | Planned |
 | 7–9 | Dashboard, Facebook publishing and autonomous scheduling | Planned |
 | 10–11 | Testing, security, optimization and open-source release | Planned |

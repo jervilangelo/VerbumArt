@@ -1,7 +1,7 @@
 # VerbumArt master plan
 
 **Create. Curate. Publish. Automatically.**
-Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 5 (Phases 0–3 complete; Phase 4 deployed, calibration pending; see §11)
+Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 6 (Phases 0–3 complete; Phase 4 deployed, calibration pending; Phase 5 deployed, live rendering waits for Phase 9; see §11)
 
 ## 1. Product and decision status
 
@@ -648,7 +648,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 5 — Poster generation engine
 
-**Status (12 December 2026): engine, schema and determinism gate complete; live rendering awaits the Phase 9 worker broker.** Delivered:
+**Status (12 December 2026): engine, schema and determinism gate deployed to production; live rendering awaits the Phase 9 worker broker.** Delivered:
 
 - **`lib/rendering/`:**
   - **Templates.** A restricted, versioned template schema covering size, safe area, regions, font asset IDs, sizes and floors, line height, alignment, overlay limits, minimum contrast and watermark. It refuses regions outside the safe area, overlapping regions and floors above starting sizes. `fixture-square` v1 is an independently styled template implementing the pilot rules (1080 × 1080, 54 px safe area, quotation from 64 px down to a 36 px floor, attribution floor 24 px), accepted while pilot references are pending.
@@ -688,7 +688,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 - **Rendering in the product.** A live render for a workspace (fetching the matched image with the documented `AIC-User-Agent` header, uploading to `posters`, registering) needs the Phase 9 worker broker for scoped credentials. Until then the engine runs offline in tests, CI and the CLI.
 - **Pilot template.** The pilot template waits for approved Bruised Pilgrim references (§10).
 - **Perceptual-hash duplicates.** Cross-provider duplicate detection by perceptual hash moves with the image fetch.
-- **Rollout.** Apply the migration to staging and production, and merge.
+- **Rollout** is done: the migration is applied to staging and production, and read-only checks show no direct writes, no anon grants or function execution, RLS on every table, members unable to register posters and a private posters bucket. `main` is at `07b41aa`, and the production smoke passes.
 
 **Next phase:** Phase 6, the quality assurance engine.
 
