@@ -22,10 +22,12 @@ VerbumArt is in early development. Phase 0 (brand identity) and Phase 1 (applica
 - **Roles.** Viewer, editor, admin and owner, plus a separate publishing grant for editors. Admins manage viewers and editors, owners manage everyone, and a workspace always keeps at least one owner.
 - **Invitations.** Admins create a one-time link for a specific email address and share it themselves. It expires after 7 days.
 - **Poster branding.** Branding is saved as revisions (colours, fonts, watermark and an optional logo), and an admin chooses which revision is active. Logos must be PNG, JPEG or WebP up to 2 MB, and are checked before use.
+- **Quotations.** Add quotations with their citation and where you found them, then verify each one against a named edition. The app compares your excerpt with the quotation and decides whether it's exact, edited or a paraphrase. Only exact quotations with reuse cleared, a page or section, a known edition and a confirmed author are eligible for posters, and every other quotation shows why it isn't. Edits create new revisions that keep the earlier evidence. Duplicates and near duplicates are flagged.
+- **Sources.** Record what each source permits. Automated discovery is refused until permission is recorded; the Puritan Paperbacks source stays manual-only for now.
 - **REST API.** The same actions are available under `/api/v1`, plus health endpoints.
 - **Isolation.** The database enforces every rule with row-level security, so a workspace's data is invisible to non-members through the app, the API or direct database access.
 
-**Not built yet:** quotation sources and verification, artwork search, poster rendering, publishing and scheduling (Phases 3 to 9).
+**Not built yet:** automated quotation discovery (it needs the job queue), artwork search, poster rendering, publishing and scheduling (Phases 4 to 9).
 
 ## Brand
 
@@ -138,7 +140,8 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | 0 | Brand identity, logo assets and design guidelines | Done (trademark search open) |
 | 1 | Application foundation | Done, deployed to Vercel with staging and production databases |
 | 2 | Authentication and workspaces | Done, deployed |
-| 3–6 | Quote verification, artwork matching, poster rendering and quality assurance | Planned |
+| 3 | Quotation research and verification | Implemented |
+| 4–6 | Artwork matching, poster rendering and quality assurance | Planned |
 | 7–9 | Dashboard, Facebook publishing and autonomous scheduling | Planned |
 | 10–11 | Testing, security, optimization and open-source release | Planned |
 

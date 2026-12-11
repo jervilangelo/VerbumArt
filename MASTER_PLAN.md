@@ -542,6 +542,52 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 3 — Quotation research and verification
 
+**Status (11 December 2026): implemented and validated in CI.** Delivered:
+
+- **Schema** (`20261213000000_quotations.sql`):
+  - `quotation_sources` records an access mode and permissions (`automatedAccess` and `reuse`, each unknown, granted or denied, with an evidence URL). A CHECK makes automated modes impossible without granted access. Every workspace gets a default manual-entry source.
+  - `authors` uses exact identity keys and aliases, and uncertain matches are never merged.
+  - `quotations` are immutable revisions holding the raw text, claimed citation, source URL, retrieval time and external key. The fingerprint is computed in the database. Revising links the new revision to the previous one through `supersedes_id`, and the previous one keeps its evidence. Retirement records a reason.
+  - `quotation_verifications` is append-only, ordered by an identity sequence so "latest" is unambiguous within a transaction. It records status, display text, resolved citation, evidence (excerpt, excerpt hash, comparison, rationale, link), reuse status, scope, reviewer and verifier version.
+  - **Hard gates:**
+    - `verified_exact` is refused unless the edition excerpt and the display text both match the quotation's fingerprint.
+    - Every verified result needs an edition title and a locator.
+    - Every verification needs a rationale.
+    - Only the current revision can be verified or revised.
+    - Disabled sources accept nothing new.
+  - The `quotation_overview` view (security invoker) exposes eligibility and block reasons: `retired`, `superseded`, `source_disabled`, `unverified`, `status_*`, `reuse_*`, `missing_locator`, `unknown_edition`, `author_unconfirmed` and `derivative_rights_review`.
+  - The same deny-by-default grants, RLS and definer-RPC pattern as Phase 2 apply.
+- **`lib/quotes/`:**
+  - Fingerprint and author-key functions mirror the SQL: NFC, typographic punctuation folded, whitespace collapsed, case folded, surrounding quotes stripped.
+  - Token Dice similarity uses a 0.90 near-duplicate threshold.
+  - The comparison decides exact, edited or paraphrase from the edition excerpt; an editor cannot simply declare a quotation exact.
+  - `blockReasons()` mirrors the eligibility view.
+  - The `QuoteProvider` contract has candidate validation (untrusted output), a fixture provider and `runDiscovery`. The runner enforces the §4.1 access gate per source, a timeout, 429 with Retry-After, and isolation of unavailable, forbidden and invalid responses, with a cap of 24 candidates and opaque cursors.
+- **Fixtures.** 24 synthetic fixtures with fictional authors and works, so none can be mistaken for a real citation or published. They cover exact matches (smart punctuation, line breaks, NFD accents), pending and restricted reuse, missing locator, unknown edition, paraphrase, edited and ellipsis cases, modernized and translated editions (with and without cleared derivative rights), misattributed, disputed, unconfirmed author, retired, superseded, disabled source, duplicate, near duplicate, overlong text and a claimed-exact paraphrase, plus invalid provider candidates.
+- **REST** under `/api/v1/workspaces/{id}`:
+  - `sources` (GET, POST) and `sources/{id}` (PATCH)
+  - `quotes` (GET with keyset cursor and filter, POST manual import returning duplicate hints) and `quotes/{id}` (GET)
+  - `quotes/{id}/revisions` and `quotes/{id}/retire`
+  - `quotes/{id}/verifications` (GET, POST for offline review)
+- **UI.** `/w/:slug/quotes` is a library with current, eligible, needs-review and retired filters, pagination and an add form with duplicate hints. `/w/:slug/quotes/:id` shows the citation, block reasons, provenance, revision links, verification history, and verify, revise and retire forms. `/w/:slug/settings/sources` records permissions (admin). The pilot seed adds Puritan Paperbacks as a manual-only source with permissions unknown.
+- **Form fix.** A shared `ActionForm` keeps typed input after validation errors. React 19 otherwise resets action forms.
+
+**Validation (CI on local Supabase, all passing).**
+
+- **pgTAP.** All four suites pass, including 53 Phase 3 assertions: fingerprint folding, the source permission gate, role gates, author resolution without merging, overlong text and topics, idempotent import, immutability, the exact, locator and rationale gates, latest-verification semantics, append-only evidence, revision provenance, retirement, source disabling and withdrawal, tenancy and anon denial.
+- **Integration.** All 24 fixtures run through the real database, and the SQL and TypeScript fingerprints, statuses and block reasons agree on every one. The Phase 2 Data API isolation tests also pass.
+- **Unit.** 65 quote tests: normalization, comparison, the fixture matrix, candidate validation, the access gate, timeout, 429/Retry-After, partial outage and cursor paging. All 162 unit tests pass in total.
+- **Browser.** 36 Playwright tests, including add and verify-exact reaching eligible, duplicate hints, a paraphrase blocked despite the editor choosing "found", revision provenance, retirement and source permission refusal, with axe checks.
+
+**Decisions introduced.**
+
+- **Discovery endpoint deferred.** `POST /quotes/discover` (a 202 job receipt) is deferred until the job queue and worker broker exist (§6, Phase 9 scope). Discovery is a library and contract today, and quotations enter through manual import.
+- **No Puritan Paperbacks adapter.** No adapter is implemented, because automated access and reuse permission are unconfirmed (§10). It stays a manual source until an admin records evidence.
+- **Verification is an editor's offline review.** Automated edition lookup needs licensed primary sources and the queue.
+- **Fingerprint authority.** Fingerprints are computed in SQL, which is authoritative, and mirrored in TypeScript for near-duplicate hints. Parity is enforced by tests.
+
+**Outstanding.** Apply the migration to staging and production, and merge. Destination-level deduplication of consumed quotations (§4.4) needs publications (Phase 8). **Next phase:** Phase 4, artwork intelligence.
+
 **Objective and prerequisites.** Produce auditable quote evidence after Phase 2.
 
 **Scope, tasks and files.** Implement `lib/quotes/` interfaces, manual and fixture adapters, source permission records and Puritan Paperbacks adapter only with documented authority, plus normalization, primary-edition lookup, author aliases and dedupe. Add relevant migrations and endpoints.
