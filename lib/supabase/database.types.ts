@@ -490,6 +490,100 @@ export type Database = {
           },
         ];
       };
+      generated_posters: {
+        Row: {
+          asset_path: string;
+          branding_id: string;
+          created_at: string;
+          height: number;
+          id: string;
+          manifest: NonNullable<Json>;
+          match_id: string;
+          qc_metrics: NonNullable<Json>;
+          qc_status: string;
+          render_key: string;
+          renderer_version: string;
+          run_id: string;
+          sha256: string;
+          template_id: string;
+          width: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_path: string;
+          branding_id: string;
+          created_at?: string;
+          height: number;
+          id?: string;
+          manifest: NonNullable<Json>;
+          match_id: string;
+          qc_metrics?: NonNullable<Json>;
+          qc_status?: string;
+          render_key: string;
+          renderer_version: string;
+          run_id: string;
+          sha256: string;
+          template_id: string;
+          width: number;
+          workspace_id: string;
+        };
+        Update: {
+          asset_path?: string;
+          branding_id?: string;
+          created_at?: string;
+          height?: number;
+          id?: string;
+          manifest?: NonNullable<Json>;
+          match_id?: string;
+          qc_metrics?: NonNullable<Json>;
+          qc_status?: string;
+          render_key?: string;
+          renderer_version?: string;
+          run_id?: string;
+          sha256?: string;
+          template_id?: string;
+          width?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "generated_posters_workspace_id_branding_id_fkey";
+            columns: ["workspace_id", "branding_id"];
+            isOneToOne: false;
+            referencedRelation: "branding_configs";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "generated_posters_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "generated_posters_workspace_id_match_id_fkey";
+            columns: ["workspace_id", "match_id"];
+            isOneToOne: false;
+            referencedRelation: "artwork_matches";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "generated_posters_workspace_id_run_id_fkey";
+            columns: ["workspace_id", "run_id"];
+            isOneToOne: false;
+            referencedRelation: "pipeline_runs";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "generated_posters_workspace_id_template_id_fkey";
+            columns: ["workspace_id", "template_id"];
+            isOneToOne: false;
+            referencedRelation: "poster_templates";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
       pipeline_runs: {
         Row: {
           connection_id: string | null;
@@ -553,6 +647,55 @@ export type Database = {
           },
           {
             foreignKeyName: "pipeline_runs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      poster_templates: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          enabled: boolean;
+          id: string;
+          revision: number;
+          slug: string;
+          spec: NonNullable<Json>;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          id?: string;
+          revision: number;
+          slug: string;
+          spec: NonNullable<Json>;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          enabled?: boolean;
+          id?: string;
+          revision?: number;
+          slug?: string;
+          spec?: NonNullable<Json>;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "poster_templates_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poster_templates_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
@@ -1337,6 +1480,46 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "quotation_verifications";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      register_generated_poster: {
+        Args: {
+          p_asset_path: string;
+          p_branding_id: string;
+          p_height: number;
+          p_manifest: Json;
+          p_match_id: string;
+          p_render_key: string;
+          p_renderer_version: string;
+          p_run_id: string;
+          p_sha256: string;
+          p_template_id: string;
+          p_width: number;
+          p_workspace_id: string;
+        };
+        Returns: {
+          asset_path: string;
+          branding_id: string;
+          created_at: string;
+          height: number;
+          id: string;
+          manifest: NonNullable<Json>;
+          match_id: string;
+          qc_metrics: NonNullable<Json>;
+          qc_status: string;
+          render_key: string;
+          renderer_version: string;
+          run_id: string;
+          sha256: string;
+          template_id: string;
+          width: number;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "generated_posters";
           isOneToOne: true;
           isSetofReturn: false;
         };
