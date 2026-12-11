@@ -103,6 +103,7 @@ test("revising keeps the earlier revision's evidence and retires it from selecti
   await signIn(page);
   await page.goto(`/w/${slug}/quotes?filter=eligible`);
   await page.getByTestId("quote-list").locator("a", { hasText: "A small lamp" }).first().click();
+  await expect(page).toHaveURL(/\/quotes\/[0-9a-f-]{36}$/);
   const originalUrl = page.url();
 
   await page.getByText("Edit as a new revision").click();
