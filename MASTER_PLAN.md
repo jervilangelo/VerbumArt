@@ -648,6 +648,50 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 5 — Poster generation engine
 
+**Status (12 December 2026): engine, schema and determinism gate complete; live rendering awaits the Phase 9 worker broker.** Delivered:
+
+- **`lib/rendering/`:**
+  - **Templates.** A restricted, versioned template schema covering size, safe area, regions, font asset IDs, sizes and floors, line height, alignment, overlay limits, minimum contrast and watermark. It refuses regions outside the safe area, overlapping regions and floors above starting sizes. `fixture-square` v1 is an independently styled template implementing the pilot rules (1080 × 1080, 54 px safe area, quotation from 64 px down to a 36 px floor, attribution floor 24 px), accepted while pilot references are pending.
+  - **Document builder.** It escapes every string, contains no scripts or remote URLs, and accepts artwork only as a data URL with `#RRGGBB` colours.
+  - **Fonts.** OFL fonts come from pinned `@fontsource` packages (licence files included). The latin and latin-ext subsets are embedded with their `unicode-range` and each file's SHA-256 is recorded.
+  - **Contrast.** WCAG luminance blending in sRGB finds the smallest overlay that brings 98% of the sampled quote, attribution and watermark pixels to at least 4.5:1. If the template's overlay limit isn't enough, the text-panel variant is used instead.
+  - **Manifest.** Render manifest schema v1.
+- **`workers/render/renderer.ts`:**
+  - **Determinism.** Playwright Chromium is pinned, with a fixed 1080 px viewport at device scale 1, UTC, the en-US locale, reduced motion, determinism flags and an offline context. Every non-data request is aborted and counted.
+  - **Layout.** Fonts and image decoding finish before measurement. An integer binary search finds the largest size that fits, never truncating. Overflow at the floor goes to review.
+  - **Checks.** Missing glyphs are detected by fallback measurement. Crops are validated (centred by default) and upscaling beyond 1.25× is flagged.
+  - **Output.** The DOM text and geometry are captured, the screenshot is a PNG, and the manifest records inputs, versions, fonts, layout decisions, warnings, status and output hash.
+  - `pnpm render:poster <job.json> <out-dir>` renders offline from a job file.
+- **Schema** (`20261215000000_posters.sql`):
+  - `poster_templates`: every workspace gets the fixture template, which a unit test checks matches the TypeScript definition.
+  - `generated_posters`: immutable, unique per render key, with QC status `pending` for Phase 6.
+  - A private, PNG-only `posters` bucket (10 MB cap) that members can read and no user can write.
+  - `register_generated_poster`, callable only by the worker identity. It requires a passing artwork match with eligible rights, a template and branding from the same workspace, an object path under the workspace prefix, the template's size, and a manifest whose output hash, size and zero network requests match. It is idempotent per render key.
+
+**Validation.**
+
+- **Render suite.** 36 tests run locally and in CI. They cover the seven fixtures (short dark, long light, punctuation, latin-ext accents, line breaks, busy contrast and wide crop): each is exactly 1080 × 1080, makes zero network requests, renders the verified text exactly, reaches at least 4.5:1 contrast, keeps type within its bounds, stays inside its regions and the safe area, and is light or dark as appropriate. They also cover overlong text (review at 36 px, never truncated), missing CJK glyphs (counted, review), upscaling (review), hostile markup (inert, no requests), crops outside the image (refused), missing fonts (a clear error) and invalid templates (refused), and check that repeated renders produce identical bytes.
+- **Golden hashes.** In CI the suite runs inside the digest-pinned image `mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3…` and must reproduce the committed `tests/render/golden.json`. It does. I inspected the container output visually.
+- **Database.** The pgTAP posters suite covers the template seed, the private bucket, members blocked from registering or writing, the worker gates (failing match, path, manifest, network, size), idempotency, immutability of QC status for members, and tenancy.
+- **Unit.** Rendering unit tests cover contrast, document escaping, template rules and SQL/TypeScript template parity.
+
+**Decisions introduced.**
+
+- **No Pillow.** Browser canvas sampling and Chromium compositing cover every image operation needed.
+- **Watermark contrast.** The watermark is included in contrast sampling.
+- **No added quotation marks.** Rendered text is exactly the verified display text, and decorative marks belong to templates via CSS.
+- **Credits off the image.** Artwork credit lines stay in the manifest and caption (AIC public-domain and CC0 works require none on the image).
+- **Golden scope.** Golden pixels are claimed only in the pinned image; other machines are checked for run-to-run determinism.
+
+**Outstanding.**
+
+- **Rendering in the product.** A live render for a workspace (fetching the matched image with the documented `AIC-User-Agent` header, uploading to `posters`, registering) needs the Phase 9 worker broker for scoped credentials. Until then the engine runs offline in tests, CI and the CLI.
+- **Pilot template.** The pilot template waits for approved Bruised Pilgrim references (§10).
+- **Perceptual-hash duplicates.** Cross-provider duplicate detection by perceptual hash moves with the image fetch.
+- **Rollout.** Apply the migration to staging and production, and merge.
+
+**Next phase:** Phase 6, the quality assurance engine.
+
 **Objective and prerequisites.** Produce repeatable, high-resolution compositions from Phase 4 matches, Phase 0 tokens where relevant and approved pilot references for the pilot template.
 
 **Scope, tasks and files.** Add `lib/rendering/`, `templates/`, `workers/`, approved fonts and poster migrations. Define safe layout schema, adaptive typography, crop, contrast, watermark, manifest and private export. Add Pillow only for image operations that require it.

@@ -25,10 +25,11 @@ VerbumArt is in early development. Phase 0 (brand identity) and Phase 1 (applica
 - **Quotations.** Add quotations with their citation and where you found them, then verify each one against a named edition. The app compares your excerpt with the quotation and decides whether it's exact, edited or a paraphrase. Only exact quotations with reuse cleared, a page or section, a known edition and a confirmed author are eligible for posters, and every other quotation shows why it isn't. Edits create new revisions that keep the earlier evidence. Duplicates and near duplicates are flagged.
 - **Sources.** Record what each source permits. Automated discovery is refused until permission is recorded; the Puritan Paperbacks source stays manual-only for now.
 - **Artwork.** For an eligible quotation, **Find artwork** searches the Art Institute of Chicago (public domain) and the Cleveland Museum of Art (CC0). It ranks candidates by meaning, context, crop, quality and freshness, and shows each image with its credit, rights evidence and why it was chosen. Artwork without documented reuse rights is never scored. The ranking is still being calibrated; see the master plan, Phase 4.
+- **Poster engine.** A deterministic renderer (`workers/`, `pnpm render:poster`) composes 1080 × 1080 PNG posters. It sets typography to fit, never truncates (overlong text goes to review), keeps text contrast at 4.5:1 or better, flags missing glyphs and excessive upscaling, makes no network requests, and writes a manifest describing every decision. CI checks that renders in the pinned Playwright image produce identical pixels. Rendering posters from inside the app arrives with the background worker (Phase 9).
 - **REST API.** The same actions are available under `/api/v1`, plus health endpoints.
 - **Isolation.** The database enforces every rule with row-level security, so a workspace's data is invisible to non-members through the app, the API or direct database access.
 
-**Not built yet:** automated quotation discovery (it needs the job queue), poster rendering, quality gates, publishing and scheduling (Phases 5 to 9).
+**Not built yet:** automated quotation discovery and in-app poster rendering (both need the background worker), quality gates, publishing and scheduling (Phases 6 to 9).
 
 ## Brand
 
@@ -79,6 +80,8 @@ The local seed is generated from [`profiles/the-bruised-pilgrim/workspace.yaml`]
 | `pnpm db:types` | Regenerate `lib/supabase/database.types.ts` from the local schema (CI fails if it is stale) |
 | `pnpm test:integration` | Data API isolation tests against a running local Supabase (`INTEGRATION=1`) |
 | `pnpm seed:generate` | Rebuild `supabase/seed.sql` from the pilot workspace profile |
+| `pnpm test:render` | Renderer fixtures (needs Playwright Chromium); golden hashes are enforced in CI's pinned image |
+| `pnpm render:poster <job.json> <out-dir>` | Render one poster offline from a job file |
 | `pnpm check` | Brand check, format check, lint, typecheck, unit tests and build in one go |
 
 ### Environment variables
@@ -143,7 +146,8 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | 2 | Authentication and workspaces | Done, deployed |
 | 3 | Quotation research and verification | Done, deployed |
 | 4 | Artwork intelligence | Deployed; calibration under review |
-| 5–6 | Poster rendering and quality assurance | Planned |
+| 5 | Poster generation engine | Implemented; in-app rendering waits for the worker |
+| 6 | Quality assurance | Planned |
 | 7–9 | Dashboard, Facebook publishing and autonomous scheduling | Planned |
 | 10–11 | Testing, security, optimization and open-source release | Planned |
 
