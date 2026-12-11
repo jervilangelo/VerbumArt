@@ -11,26 +11,27 @@ export type Database = {
           created_at: string;
           credit: string;
           eligibility: string;
-          evidence: Json;
+          evidence: NonNullable<Json>;
           evidence_url: string;
           id: string;
           license_code: string;
-          scope: Json;
+          scope: NonNullable<Json>;
           workspace_id: string;
         };
+        ComputedFields: never;
         Insert: {
-          artwork_id?: string;
+          artwork_id: string;
           asset_sha256?: string | null;
           checked_at?: string;
           created_at?: string;
-          credit?: string;
-          eligibility?: string;
-          evidence?: Json;
-          evidence_url?: string;
+          credit: string;
+          eligibility: string;
+          evidence: NonNullable<Json>;
+          evidence_url: string;
           id?: string;
-          license_code?: string;
-          scope?: Json;
-          workspace_id?: string;
+          license_code: string;
+          scope?: NonNullable<Json>;
+          workspace_id: string;
         };
         Update: {
           artwork_id?: string;
@@ -39,19 +40,34 @@ export type Database = {
           created_at?: string;
           credit?: string;
           eligibility?: string;
-          evidence?: Json;
+          evidence?: NonNullable<Json>;
           evidence_url?: string;
           id?: string;
           license_code?: string;
-          scope?: Json;
+          scope?: NonNullable<Json>;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "artwork_licenses_workspace_id_artwork_id_fkey";
+            columns: ["workspace_id", "artwork_id"];
+            isOneToOne: false;
+            referencedRelation: "artworks";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "artwork_licenses_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       artwork_matches: {
         Row: {
           artwork_id: string;
-          blockers: Json;
+          blockers: NonNullable<Json>;
           created_at: string;
           crop: Json | null;
           id: string;
@@ -59,33 +75,34 @@ export type Database = {
           passed: boolean;
           rank: number;
           ranker_version: string;
-          rationale: Json;
+          rationale: NonNullable<Json>;
           run_id: string;
           score: number;
-          subscores: Json;
+          subscores: NonNullable<Json>;
           verification_id: string;
           workspace_id: string;
         };
+        ComputedFields: never;
         Insert: {
-          artwork_id?: string;
-          blockers?: Json;
+          artwork_id: string;
+          blockers?: NonNullable<Json>;
           created_at?: string;
           crop?: Json | null;
           id?: string;
-          license_id?: string;
-          passed?: boolean;
-          rank?: number;
-          ranker_version?: string;
-          rationale?: Json;
-          run_id?: string;
-          score?: number;
-          subscores?: Json;
-          verification_id?: string;
-          workspace_id?: string;
+          license_id: string;
+          passed: boolean;
+          rank: number;
+          ranker_version: string;
+          rationale: NonNullable<Json>;
+          run_id: string;
+          score: number;
+          subscores: NonNullable<Json>;
+          verification_id: string;
+          workspace_id: string;
         };
         Update: {
           artwork_id?: string;
-          blockers?: Json;
+          blockers?: NonNullable<Json>;
           created_at?: string;
           crop?: Json | null;
           id?: string;
@@ -93,14 +110,50 @@ export type Database = {
           passed?: boolean;
           rank?: number;
           ranker_version?: string;
-          rationale?: Json;
+          rationale?: NonNullable<Json>;
           run_id?: string;
           score?: number;
-          subscores?: Json;
+          subscores?: NonNullable<Json>;
           verification_id?: string;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "artwork_matches_workspace_id_artwork_id_fkey";
+            columns: ["workspace_id", "artwork_id"];
+            isOneToOne: false;
+            referencedRelation: "artworks";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "artwork_matches_workspace_id_artwork_id_license_id_fkey";
+            columns: ["workspace_id", "artwork_id", "license_id"];
+            isOneToOne: false;
+            referencedRelation: "artwork_licenses";
+            referencedColumns: ["workspace_id", "artwork_id", "id"];
+          },
+          {
+            foreignKeyName: "artwork_matches_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "artwork_matches_workspace_id_run_id_fkey";
+            columns: ["workspace_id", "run_id"];
+            isOneToOne: false;
+            referencedRelation: "pipeline_runs";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "artwork_matches_workspace_id_verification_id_fkey";
+            columns: ["workspace_id", "verification_id"];
+            isOneToOne: false;
+            referencedRelation: "quotation_verifications";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
       };
       artwork_providers: {
         Row: {
@@ -109,21 +162,22 @@ export type Database = {
           enabled: boolean;
           id: string;
           rights_mapping_version: string;
-          settings: Json;
+          settings: NonNullable<Json>;
           updated_at: string;
           version: number;
           workspace_id: string;
         };
+        ComputedFields: never;
         Insert: {
-          adapter?: string;
+          adapter: string;
           created_at?: string;
           enabled?: boolean;
           id?: string;
           rights_mapping_version?: string;
-          settings?: Json;
+          settings?: NonNullable<Json>;
           updated_at?: string;
           version?: number;
-          workspace_id?: string;
+          workspace_id: string;
         };
         Update: {
           adapter?: string;
@@ -131,12 +185,20 @@ export type Database = {
           enabled?: boolean;
           id?: string;
           rights_mapping_version?: string;
-          settings?: Json;
+          settings?: NonNullable<Json>;
           updated_at?: string;
           version?: number;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "artwork_providers_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       artworks: {
         Row: {
@@ -147,7 +209,7 @@ export type Database = {
           height: number | null;
           id: string;
           image_url: string;
-          metadata: Json;
+          metadata: NonNullable<Json>;
           object_url: string;
           perceptual_hash: string | null;
           provider_id: string;
@@ -156,95 +218,57 @@ export type Database = {
           width: number | null;
           workspace_id: string;
         };
+        ComputedFields: never;
         Insert: {
           cached_path?: string | null;
           checked_at?: string;
           created_at?: string;
-          external_id?: string;
+          external_id: string;
           height?: number | null;
           id?: string;
-          image_url?: string;
-          metadata?: Json;
-          object_url?: string;
+          image_url: string;
+          metadata: NonNullable<Json>;
+          object_url: string;
           perceptual_hash?: string | null;
-          provider_id?: string;
+          provider_id: string;
           sha256?: string | null;
           updated_at?: string;
           width?: number | null;
-          workspace_id?: string;
-        };
-        Update: {
-          cached_path?: string | null;
-          checked_at?: string;
-          created_at?: string;
-          external_id?: string;
-          height?: number | null;
-          id?: string;
-          image_url?: string;
-          metadata?: Json;
-          object_url?: string;
-          perceptual_hash?: string | null;
-          provider_id?: string;
-          sha256?: string | null;
-          updated_at?: string;
-          width?: number | null;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      pipeline_runs: {
-        Row: {
-          connection_id: string | null;
-          created_at: string;
-          due_at: string | null;
-          id: string;
-          kind: string;
-          mode: string;
-          policy_snapshot: Json;
-          request_key: string;
-          requested_by: string | null;
-          schedule_id: string | null;
-          slot_date: string | null;
-          state: string;
-          summary: Json;
-          updated_at: string;
           workspace_id: string;
         };
-        Insert: {
-          connection_id?: string | null;
-          created_at?: string;
-          due_at?: string | null;
-          id?: string;
-          kind?: string;
-          mode?: string;
-          policy_snapshot?: Json;
-          request_key?: string;
-          requested_by?: string | null;
-          schedule_id?: string | null;
-          slot_date?: string | null;
-          state?: string;
-          summary?: Json;
-          updated_at?: string;
-          workspace_id?: string;
-        };
         Update: {
-          connection_id?: string | null;
+          cached_path?: string | null;
+          checked_at?: string;
           created_at?: string;
-          due_at?: string | null;
+          external_id?: string;
+          height?: number | null;
           id?: string;
-          kind?: string;
-          mode?: string;
-          policy_snapshot?: Json;
-          request_key?: string;
-          requested_by?: string | null;
-          schedule_id?: string | null;
-          slot_date?: string | null;
-          state?: string;
-          summary?: Json;
+          image_url?: string;
+          metadata?: NonNullable<Json>;
+          object_url?: string;
+          perceptual_hash?: string | null;
+          provider_id?: string;
+          sha256?: string | null;
           updated_at?: string;
+          width?: number | null;
           workspace_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "artworks_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "artworks_workspace_id_provider_id_fkey";
+            columns: ["workspace_id", "provider_id"];
+            isOneToOne: false;
+            referencedRelation: "artwork_providers";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
       };
       asset_uploads: {
         Row: {
@@ -459,6 +483,76 @@ export type Database = {
           },
           {
             foreignKeyName: "execution_logs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pipeline_runs: {
+        Row: {
+          connection_id: string | null;
+          created_at: string;
+          due_at: string | null;
+          id: string;
+          kind: string;
+          mode: string;
+          policy_snapshot: NonNullable<Json>;
+          request_key: string;
+          requested_by: string | null;
+          schedule_id: string | null;
+          slot_date: string | null;
+          state: string;
+          summary: NonNullable<Json>;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          connection_id?: string | null;
+          created_at?: string;
+          due_at?: string | null;
+          id?: string;
+          kind: string;
+          mode: string;
+          policy_snapshot?: NonNullable<Json>;
+          request_key: string;
+          requested_by?: string | null;
+          schedule_id?: string | null;
+          slot_date?: string | null;
+          state?: string;
+          summary?: NonNullable<Json>;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          connection_id?: string | null;
+          created_at?: string;
+          due_at?: string | null;
+          id?: string;
+          kind?: string;
+          mode?: string;
+          policy_snapshot?: NonNullable<Json>;
+          request_key?: string;
+          requested_by?: string | null;
+          schedule_id?: string | null;
+          slot_date?: string | null;
+          state?: string;
+          summary?: NonNullable<Json>;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_runs_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pipeline_runs_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
@@ -990,21 +1084,6 @@ export type Database = {
       };
     };
     Functions: {
-      record_artwork_matches: {
-        Args: {
-          p_candidates: Json;
-          p_interpretation: Json;
-          p_ranker_version: string;
-          p_request_key: string;
-          p_verification_id: string;
-          p_workspace_id: string;
-        };
-        Returns: Database["public"]["Tables"]["pipeline_runs"]["Row"];
-      };
-      set_artwork_provider: {
-        Args: { p_adapter: string; p_enabled: boolean; p_workspace_id: string };
-        Returns: Database["public"]["Tables"]["artwork_providers"]["Row"];
-      };
       accept_invite: {
         Args: { p_token: string };
         Returns: {
@@ -1195,6 +1274,39 @@ export type Database = {
       };
       delete_workspace: { Args: { p_confirm_slug: string; p_workspace_id: string }; Returns: undefined };
       readiness_probe: { Args: Record<PropertyKey, never>; Returns: boolean };
+      record_artwork_matches: {
+        Args: {
+          p_candidates: Json;
+          p_interpretation: Json;
+          p_ranker_version: string;
+          p_request_key: string;
+          p_verification_id: string;
+          p_workspace_id: string;
+        };
+        Returns: {
+          connection_id: string | null;
+          created_at: string;
+          due_at: string | null;
+          id: string;
+          kind: string;
+          mode: string;
+          policy_snapshot: NonNullable<Json>;
+          request_key: string;
+          requested_by: string | null;
+          schedule_id: string | null;
+          slot_date: string | null;
+          state: string;
+          summary: NonNullable<Json>;
+          updated_at: string;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "pipeline_runs";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       record_quote_verification: {
         Args: {
           p_citation: Json;
@@ -1333,6 +1445,26 @@ export type Database = {
         };
       };
       revoke_invite: { Args: { p_invite_id: string }; Returns: undefined };
+      set_artwork_provider: {
+        Args: { p_adapter: string; p_enabled: boolean; p_workspace_id: string };
+        Returns: {
+          adapter: string;
+          created_at: string;
+          enabled: boolean;
+          id: string;
+          rights_mapping_version: string;
+          settings: NonNullable<Json>;
+          updated_at: string;
+          version: number;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "artwork_providers";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       update_member: {
         Args: { p_can_publish: boolean; p_expected_version: number; p_member_id: string; p_role: string };
         Returns: {
