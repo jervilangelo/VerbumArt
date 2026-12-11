@@ -169,7 +169,7 @@ describe.skipIf(!enabled)("quotation fixtures through the database", () => {
         .from("quotation_verifications")
         .select("status, reuse_status, resolved_citation")
         .eq("quote_id", row.id)
-        .order("checked_at", { ascending: false })
+        .order("seq", { ascending: false })
         .limit(1)
         .maybeSingle();
       const quote = await client

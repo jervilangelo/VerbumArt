@@ -140,6 +140,8 @@ create index quotations_creator_idx on public.quotations (created_by);
 
 create table public.quotation_verifications (
   id uuid primary key default gen_random_uuid(),
+  -- Monotonic insertion order: "latest" must be unambiguous even within one transaction.
+  seq bigint generated always as identity,
   workspace_id uuid not null references public.workspaces (id) on delete cascade,
   quote_id uuid not null,
   status text not null check (status in ('verified_exact', 'verified_edited', 'paraphrase', 'unverified', 'misattributed', 'disputed')),
@@ -158,7 +160,7 @@ create table public.quotation_verifications (
   foreign key (workspace_id, quote_id) references public.quotations (workspace_id, id),
   check (status not in ('verified_exact', 'verified_edited') or display_text is not null)
 );
-create index quotation_verifications_quote_idx on public.quotation_verifications (workspace_id, quote_id, checked_at desc);
+create index quotation_verifications_quote_idx on public.quotation_verifications (workspace_id, quote_id, seq desc);
 create index quotation_verifications_reviewer_idx on public.quotation_verifications (reviewer_id);
 
 create trigger quotation_sources_touch before update on public.quotation_sources
@@ -198,7 +200,7 @@ as
 with latest as (
   select distinct on (v.quote_id) v.*
   from public.quotation_verifications v
-  order by v.quote_id, v.checked_at desc, v.created_at desc, v.id desc
+  order by v.quote_id, v.seq desc
 )
 select
   q.id,

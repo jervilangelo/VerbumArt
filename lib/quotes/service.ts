@@ -455,7 +455,7 @@ export async function getQuote(
         "id, status, display_text, resolved_citation, evidence, reuse_status, scope, checked_at, reviewer_id, verifier_version",
       )
       .eq("quote_id", quoteId)
-      .order("checked_at", { ascending: false })
+      .order("seq", { ascending: false })
       .limit(50),
   ]);
   const rows = check(verifications);

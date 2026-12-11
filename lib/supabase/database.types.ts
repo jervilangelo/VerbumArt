@@ -99,6 +99,7 @@ export type Database = {
           reuse_status: string;
           reviewer_id: string | null;
           scope: Json;
+          seq: number;
           status: string;
           verifier_version: string;
           workspace_id: string;
