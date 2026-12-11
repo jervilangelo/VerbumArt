@@ -1,7 +1,7 @@
 # VerbumArt master plan
 
 **Create. Curate. Publish. Automatically.**
-Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 2, implemented and awaiting production rollout (Phases 0–1 complete, see §11)
+Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 3 (Phases 0–2 complete, see §11)
 
 ## 1. Product and decision status
 
@@ -423,7 +423,7 @@ At one final 1.5 MB PNG daily, estimate 45 MB per 30 days and ~548 MB annually. 
 
 ## 11. Development roadmap
 
-Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task. Phases 0 and 1 are complete and Phase 2 is implemented (status notes in each phase); Phase 3 is next.
+Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task. Phases 0–2 are complete (status notes in each phase); Phase 3 is in progress.
 
 ### Phase 0 — Brand identity and design foundation
 
@@ -482,7 +482,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 2 — Authentication and workspaces
 
-**Status (11 December 2026): implemented and validated in CI and staging; production rollout awaiting approval.** Delivered:
+**Status (11 December 2026): complete and deployed to production.** Delivered:
 
 - **Auth.** Supabase SSR sessions (`lib/supabase/`), with `proxy.ts` refreshing cookies via `getClaims()`. Pages, route handlers and RLS each verify the session independently. Email and password sign-up (12-character minimum), sign-in, reset, update-password and sign-out run as server actions. The PKCE/`token_hash` callback is `GET /api/v1/auth/callback` with validated local return paths. Re-authentication (`/auth?mode=reauth`) satisfies the fresh-identity check (JWT `amr` within 10 minutes) required for deletion.
 - **Schema** (`20261212000000_identity_and_workspaces.sql`). Tables: `profiles` (created by an `auth.users` trigger), `workspaces`, `workspace_members`, `workspace_invites`, `asset_uploads`, `branding_configs` and `execution_logs`, with composite tenant FKs, CHECKs and `version` columns.
@@ -529,7 +529,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 **Outstanding.**
 
-- Apply the migration to production, then merge to `main`.
+- Production rollout is done: the migration was applied to `verbumart-production` (read-only checks match staging), `main` was fast-forwarded, and Vercel deployed it. Production smoke: readiness 200, `/api/v1/workspaces` 401 when signed out, auth pages 200, `/workspaces` redirects to sign-in, and cross-origin POST returns 403.
 - In each hosted Supabase project, set Auth **Site URL** and **Redirect URLs** to the deployment (production `https://verbumart.vercel.app/**`; staging also `https://verbumart-*-jervilangelo.vercel.app/**`), and raise the minimum password length to 12.
 - Confirm that confirmation emails arrive. Supabase's built-in email is rate-limited and may only deliver to project team members; configure custom SMTP if not.
 - **Next phase:** Phase 3, quotation research and verification.
