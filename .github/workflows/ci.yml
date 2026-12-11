@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 
@@ -61,9 +61,9 @@ jobs:
           retention-days: 7
 
   database:
-    name: Local Supabase reset and readiness
+    name: Database, Data API and browser journeys (local Supabase)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -78,11 +78,35 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Start local Supabase (database, Auth and Data API)
-        run: pnpm exec supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Start local Supabase (database, Auth, Storage and Data API)
+        run: pnpm exec supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Reset database from migrations and seed
         run: pnpm exec supabase db reset
+
+      - name: Lint database functions
+        run: pnpm db:lint
+
+      - name: Database tests (pgTAP)
+        run: pnpm db:test
+
+      - name: Generated database types match the schema
+        run: |
+          pnpm exec supabase gen types typescript --schema public 2>/dev/null > "$RUNNER_TEMP/database.types.ts"
+          pnpm exec prettier --stdin-filepath lib/supabase/database.types.ts < "$RUNNER_TEMP/database.types.ts" > "$RUNNER_TEMP/database.types.formatted.ts"
+          cp "$RUNNER_TEMP/database.types.formatted.ts" "$RUNNER_TEMP/generated-database.types.ts"
+          if ! diff -u lib/supabase/database.types.ts "$RUNNER_TEMP/database.types.formatted.ts"; then
+            echo "::error::lib/supabase/database.types.ts is stale. Run pnpm db:types (artifact: generated-database-types)."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: generated-database-types
+          path: ${{ runner.temp }}/generated-database.types.ts
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Export local Supabase URL and publishable key
         # Key names vary between CLI versions, so match them by pattern. Only names are logged.
@@ -91,13 +115,18 @@ jobs:
           node scripts/ci-supabase-env.mjs "$RUNNER_TEMP/supabase-status.json" >> "$GITHUB_ENV"
           echo "VERBUMART_ENV=test" >> "$GITHUB_ENV"
 
+      - name: Data API isolation tests
+        run: pnpm test:integration
+        env:
+          INTEGRATION: "1"
+
       - run: pnpm build
 
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Readiness against the reset database
-        run: pnpm test:e2e tests/e2e/health.spec.ts --project=desktop
+      - name: Browser journeys and readiness against the reset database
+        run: pnpm test:e2e
         env:
           E2E_DATABASE: available
 

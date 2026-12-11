@@ -40,11 +40,12 @@ const principles = [
 
 const milestones = [
   { phase: "Phase 0", title: "Brand identity", state: "Complete", variant: "verified" },
-  { phase: "Phase 1", title: "Application foundation", state: "In this release", variant: "info" },
-  { phase: "Phase 2", title: "Accounts and workspaces", state: "Next", variant: "action" },
+  { phase: "Phase 1", title: "Application foundation", state: "Complete", variant: "verified" },
+  { phase: "Phase 2", title: "Accounts and workspaces", state: "In this release", variant: "info" },
+  { phase: "Phase 3", title: "Quotation research and verification", state: "Next", variant: "action" },
   {
-    phase: "Phases 3–11",
-    title: "Editorial pipeline to open-source release",
+    phase: "Phases 4–11",
+    title: "Artwork, rendering, publishing and open-source release",
     state: "Planned",
     variant: "outline",
   },
@@ -75,10 +76,10 @@ export default function HomePage() {
             <p
               role="status"
               className="mt-6 flex max-w-[62ch] items-start gap-2 text-support text-muted-foreground"
-              data-testid="signin-availability"
+              data-testid="availability"
             >
               <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-slate" strokeWidth={1.5} />
-              Sign-in is not available yet. Accounts and workspaces arrive in the next release.
+              Accounts and workspaces are open. The editorial pipeline is still being built.
             </p>
           </div>
 
@@ -169,8 +170,8 @@ export default function HomePage() {
             Where the build stands
           </h2>
           <p className="mt-4 max-w-[62ch] text-muted-foreground">
-            VerbumArt is in early development. The application foundation is in place, and the editorial
-            pipeline is not yet available.
+            VerbumArt is in early development. Accounts, workspaces, roles and branding are available; the
+            editorial pipeline is not yet.
           </p>
           <ul className="mt-8 divide-y rounded-md border border-border bg-card">
             {milestones.map((milestone) => (

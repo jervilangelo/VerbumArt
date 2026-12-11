@@ -25,9 +25,16 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:status": "supabase status",
-    "check": "pnpm brand:check && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm brand:check && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "seed:generate": "node scripts/generate-seed.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "db:test": "supabase test db",
+    "db:lint": "supabase db lint --level warning --fail-on error",
+    "db:types": "supabase gen types typescript --schema public > lib/supabase/database.types.ts && prettier --write lib/supabase/database.types.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
@@ -39,6 +46,7 @@
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
+    "yaml": "^2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

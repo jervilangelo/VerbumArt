@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { site } from "@/lib/site";
 
@@ -47,13 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // next-themes sets data-theme before hydration, so the attribute legitimately differs.
     <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
-        <ThemeProvider>
-          <SiteHeader />
-          <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-            {children}
-          </main>
-          <SiteFooter />
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

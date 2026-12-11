@@ -2,6 +2,7 @@ import { Menu } from "lucide-react";
 import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
+import { SkipLink } from "@/components/skip-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,12 +16,7 @@ import { primaryNav, site } from "@/lib/site";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-      <a
-        href="#main"
-        className="sr-only z-50 rounded-sm bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
         <Link href="/" className="rounded-sm" aria-label={`${site.name} home`}>
           <Logo height={30} alt="" priority />
@@ -57,6 +53,9 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
+          <Button asChild size="sm" variant="outline" className="ml-1">
+            <Link href="/auth">Sign in</Link>
+          </Button>
           <div className="md:hidden">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

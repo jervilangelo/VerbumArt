@@ -1,0 +1,40 @@
+# The Bruised Pilgrim — pilot workspace profile (MASTER_PLAN §7, schema version 1).
+# Validated by lib/workspace-config/schema.ts. `pnpm seed:generate` turns it into supabase/seed.sql
+# for local development only. Sample profiles always import with publishing disabled.
+schemaVersion: 1
+workspace:
+  slug: the-bruised-pilgrim
+  name: The Bruised Pilgrim
+  timezone: Asia/Manila
+branding:
+  logoAsset: null
+  fonts: { quote: source-serif-4, attribution: source-sans-3 }
+  colors: { ink: "#201D18", paper: "#F3ECDD" }
+  watermark: { text: The Bruised Pilgrim, position: bottom-right }
+quotes:
+  providers:
+    - { id: puritan-paperbacks, url: "https://puritanpaperbacks.com/", access: manual }
+  topics: [perseverance, prayer, hope]
+artwork:
+  providers: [aic, cleveland]
+  prefer: [paintings, landscapes]
+  licenses: [public-domain, CC0-1.0]
+  reuseCooldownDays: 30
+poster:
+  template: bruised-pilgrim-square-v1
+  size: { width: 1080, height: 1080 }
+publishing:
+  enabled: false
+  mode: manual_approval
+  connections: [{ platform: facebook_page, connectionRef: null }]
+  schedules: [{ localTime: "07:00", timezone: Asia/Manila, prepLeadMinutes: 120, graceMinutes: 30 }]
+  approval: { required: true, twoPerson: false }
+ai:
+  provider: configured-default
+  modelRef: editorial-default
+  credentialRef: null
+usage:
+  maxPostsPerDay: 1
+  maxAiCallsPerRun: 4
+  maxBatchSize: 10
+  maxAiUsdPerMonth: 5

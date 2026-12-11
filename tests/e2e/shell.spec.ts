@@ -28,7 +28,8 @@ test.describe("application shell", () => {
     await expect(page.getByRole("banner")).toBeVisible();
     await expect(page.getByRole("main")).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeVisible();
-    await expect(page.getByTestId("signin-availability")).toContainText("Sign-in is not available yet");
+    await expect(page.getByTestId("availability")).toContainText("Accounts and workspaces are open");
+    await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
     await expectVisibleLogoLoaded(page);
   });
 
