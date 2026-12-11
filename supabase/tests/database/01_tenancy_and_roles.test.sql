@@ -194,8 +194,8 @@ select lives_ok(format($$ select public.remove_member(%L) $$, pg_temp.member('al
   'owner removes an editor');
 select throws_ok(format($$ select public.remove_member(%L) $$, pg_temp.member('alpha', 'bob@test.local')),
   'PT409', 'last_owner', 'the remaining owner cannot leave');
-select throws_ok(format($$ select public.delete_workspace(%L, 'alpha-press') $$, pg_temp.id('alpha')),
-  'PT422', 'confirmation_mismatch', 'deletion requires typing the address');
+select throws_ok(format($$ select public.delete_workspace(%L, 'alpha') $$, pg_temp.id('alpha')),
+  'PT422', 'confirmation_mismatch', 'deletion requires typing the exact address');
 reset role;
 
 select pg_temp.login('bob@test.local', interval '30 minutes');

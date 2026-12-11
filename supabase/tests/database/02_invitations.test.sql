@@ -14,6 +14,7 @@ end $$;
 
 create table pg_temp.vals (k text primary key, v text);
 grant all on pg_temp.vals to authenticated;
+grant select on pg_temp.vals to anon;
 create function pg_temp.val(p_key text) returns text language sql stable as $$ select v from pg_temp.vals where k = p_key $$;
 
 insert into auth.users (id, aud, role, email, email_confirmed_at) values

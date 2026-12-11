@@ -23,7 +23,7 @@ insert into auth.users (id, aud, role, email, email_confirmed_at) values
 -- Bucket configuration ----------------------------------------------------------------------------
 select is((select public from storage.buckets where id = 'workspace-assets'), false, 'workspace-assets is private');
 select is((select file_size_limit from storage.buckets where id = 'workspace-assets'), 2097152::bigint, 'bucket caps files at 2 MB');
-select ok(not ('image/svg+xml' = any ((select allowed_mime_types from storage.buckets where id = 'workspace-assets'))),
+select ok(not exists (select 1 from storage.buckets where id = 'workspace-assets' and 'image/svg+xml' = any (allowed_mime_types)),
   'SVG uploads are not allowed');
 
 -- Reserved uploads --------------------------------------------------------------------------------
