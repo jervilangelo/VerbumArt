@@ -38,3 +38,6 @@ values (
 );
 
 update public.workspaces set active_branding_id = '00000000-0000-4000-8000-0000000000b1' where id = '00000000-0000-4000-8000-0000000000a1';
+
+insert into public.quotation_sources (workspace_id, adapter, name, base_url, access_mode, permissions)
+values ('00000000-0000-4000-8000-0000000000a1', 'puritan-paperbacks', 'Puritan Paperbacks', 'https://puritanpaperbacks.com/', 'manual', '{"automatedAccess":"unknown","reuse":"unknown"}'::jsonb);

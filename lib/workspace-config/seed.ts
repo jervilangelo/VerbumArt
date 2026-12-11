@@ -67,5 +67,20 @@ values (
 );
 
 update public.workspaces set active_branding_id = ${literal(s.brandingId)} where id = ${literal(s.workspaceId)};
+${config.quotes.providers.map((provider) => sourceSql(s.workspaceId, provider)).join("")}`;
+}
+
+const SOURCE_NAMES: Record<string, string> = { "puritan-paperbacks": "Puritan Paperbacks" };
+
+/**
+ * Configured quotation sources import as manual-only with permissions unknown: automated access and
+ * reuse must be recorded by an admin from evidence (§4.1, §10), never assumed from a profile.
+ */
+function sourceSql(workspaceId: string, provider: WorkspaceConfig["quotes"]["providers"][number]): string {
+  const adapter = provider.id === "puritan-paperbacks" ? "puritan-paperbacks" : "manual";
+  const name = SOURCE_NAMES[provider.id] ?? provider.id;
+  return `
+insert into public.quotation_sources (workspace_id, adapter, name, base_url, access_mode, permissions)
+values (${literal(workspaceId)}, ${literal(adapter)}, ${literal(name)}, ${literal(provider.url)}, 'manual', '{"automatedAccess":"unknown","reuse":"unknown"}'::jsonb);
 `;
 }
