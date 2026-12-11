@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { MatchPanel } from "@/components/artwork/match-panel";
 import { EligibilityBadge, ReasonList, VerificationBadge } from "@/components/quotes/status";
 import { Badge } from "@/components/ui/badge";
+import { latestMatches } from "@/lib/artwork/service";
 import { ApiError } from "@/lib/http/errors";
 import { getQuote, type QuoteDetail } from "@/lib/quotes/service";
 import { atLeast } from "@/lib/workspaces/roles";
 import { loadWorkspacePage } from "@/lib/workspaces/page-data";
 
+import { FindArtworkForm } from "../../artwork/find-artwork";
 import { RetireQuoteForm, ReviseQuoteForm, VerifyQuoteForm } from "../quote-forms";
 
 export const metadata: Metadata = { title: "Quotation" };
@@ -56,6 +59,10 @@ export default async function QuoteDetailPage(props: PageProps<"/w/[slug]/quotes
   const base = `/w/${membership.slug}/quotes`;
   const current = !quote.retired;
   const canEdit = atLeast(membership.role, "editor") && current;
+  const currentVerificationId = quote.verifications[0]?.id ?? null;
+  const matches = currentVerificationId
+    ? await latestMatches(supabase, membership.id, currentVerificationId)
+    : null;
 
   return (
     <div className="grid gap-12 lg:grid-cols-12 lg:gap-6">
@@ -203,6 +210,29 @@ export default async function QuoteDetailPage(props: PageProps<"/w/[slug]/quotes
               })}
             </ol>
           )}
+        </section>
+
+        <section className="mt-10 border-t border-border pt-6" aria-labelledby="artwork-title">
+          <h2 id="artwork-title" className="text-section">
+            Artwork
+          </h2>
+          {quote.eligible && canEdit ? (
+            <div className="mt-4">
+              <FindArtworkForm workspaceId={membership.id} slug={membership.slug} quoteId={quote.id} />
+            </div>
+          ) : null}
+          {!quote.eligible ? (
+            <p className="mt-2 text-muted-foreground">
+              Artwork is matched only for eligible quotations: verified exactly, with reuse cleared.
+            </p>
+          ) : null}
+          {matches ? (
+            <div className="mt-6">
+              <MatchPanel matches={matches} />
+            </div>
+          ) : quote.eligible ? (
+            <p className="mt-4 text-muted-foreground">No artwork ranked yet.</p>
+          ) : null}
         </section>
       </article>
 

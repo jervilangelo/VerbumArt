@@ -13,3 +13,4 @@ public/brand/
 *.md
 assets/
 supabase/config.jsonc
+lib/artwork/fixtures/

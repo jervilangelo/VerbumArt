@@ -52,25 +52,4 @@ export interface QuoteProvider {
   discover(query: DiscoveryQuery, signal: AbortSignal): Promise<DiscoveryPage>;
 }
 
-export type ProviderErrorKind = "rate_limited" | "unavailable" | "forbidden" | "invalid_response";
-
-export class ProviderError extends Error {
-  readonly kind: ProviderErrorKind;
-  readonly retryAfterMs: number | undefined;
-
-  constructor(kind: ProviderErrorKind, message: string, retryAfterMs?: number) {
-    super(message);
-    this.name = "ProviderError";
-    this.kind = kind;
-    this.retryAfterMs = retryAfterMs;
-  }
-}
-
-/** Parses Retry-After (seconds or HTTP date) into milliseconds, capped at one hour. */
-export function parseRetryAfter(value: string | null, now = Date.now()): number | undefined {
-  if (!value) return undefined;
-  const seconds = Number(value);
-  const ms = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(value) - now;
-  if (!Number.isFinite(ms) || ms < 0) return undefined;
-  return Math.min(ms, 3_600_000);
-}
+export { ProviderError, parseRetryAfter, type ProviderErrorKind } from "@/lib/providers/http";

@@ -3,6 +3,249 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      artwork_licenses: {
+        Row: {
+          artwork_id: string;
+          asset_sha256: string | null;
+          checked_at: string;
+          created_at: string;
+          credit: string;
+          eligibility: string;
+          evidence: Json;
+          evidence_url: string;
+          id: string;
+          license_code: string;
+          scope: Json;
+          workspace_id: string;
+        };
+        Insert: {
+          artwork_id?: string;
+          asset_sha256?: string | null;
+          checked_at?: string;
+          created_at?: string;
+          credit?: string;
+          eligibility?: string;
+          evidence?: Json;
+          evidence_url?: string;
+          id?: string;
+          license_code?: string;
+          scope?: Json;
+          workspace_id?: string;
+        };
+        Update: {
+          artwork_id?: string;
+          asset_sha256?: string | null;
+          checked_at?: string;
+          created_at?: string;
+          credit?: string;
+          eligibility?: string;
+          evidence?: Json;
+          evidence_url?: string;
+          id?: string;
+          license_code?: string;
+          scope?: Json;
+          workspace_id?: string;
+        };
+        Relationships: [];
+      };
+      artwork_matches: {
+        Row: {
+          artwork_id: string;
+          blockers: Json;
+          created_at: string;
+          crop: Json | null;
+          id: string;
+          license_id: string;
+          passed: boolean;
+          rank: number;
+          ranker_version: string;
+          rationale: Json;
+          run_id: string;
+          score: number;
+          subscores: Json;
+          verification_id: string;
+          workspace_id: string;
+        };
+        Insert: {
+          artwork_id?: string;
+          blockers?: Json;
+          created_at?: string;
+          crop?: Json | null;
+          id?: string;
+          license_id?: string;
+          passed?: boolean;
+          rank?: number;
+          ranker_version?: string;
+          rationale?: Json;
+          run_id?: string;
+          score?: number;
+          subscores?: Json;
+          verification_id?: string;
+          workspace_id?: string;
+        };
+        Update: {
+          artwork_id?: string;
+          blockers?: Json;
+          created_at?: string;
+          crop?: Json | null;
+          id?: string;
+          license_id?: string;
+          passed?: boolean;
+          rank?: number;
+          ranker_version?: string;
+          rationale?: Json;
+          run_id?: string;
+          score?: number;
+          subscores?: Json;
+          verification_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [];
+      };
+      artwork_providers: {
+        Row: {
+          adapter: string;
+          created_at: string;
+          enabled: boolean;
+          id: string;
+          rights_mapping_version: string;
+          settings: Json;
+          updated_at: string;
+          version: number;
+          workspace_id: string;
+        };
+        Insert: {
+          adapter?: string;
+          created_at?: string;
+          enabled?: boolean;
+          id?: string;
+          rights_mapping_version?: string;
+          settings?: Json;
+          updated_at?: string;
+          version?: number;
+          workspace_id?: string;
+        };
+        Update: {
+          adapter?: string;
+          created_at?: string;
+          enabled?: boolean;
+          id?: string;
+          rights_mapping_version?: string;
+          settings?: Json;
+          updated_at?: string;
+          version?: number;
+          workspace_id?: string;
+        };
+        Relationships: [];
+      };
+      artworks: {
+        Row: {
+          cached_path: string | null;
+          checked_at: string;
+          created_at: string;
+          external_id: string;
+          height: number | null;
+          id: string;
+          image_url: string;
+          metadata: Json;
+          object_url: string;
+          perceptual_hash: string | null;
+          provider_id: string;
+          sha256: string | null;
+          updated_at: string;
+          width: number | null;
+          workspace_id: string;
+        };
+        Insert: {
+          cached_path?: string | null;
+          checked_at?: string;
+          created_at?: string;
+          external_id?: string;
+          height?: number | null;
+          id?: string;
+          image_url?: string;
+          metadata?: Json;
+          object_url?: string;
+          perceptual_hash?: string | null;
+          provider_id?: string;
+          sha256?: string | null;
+          updated_at?: string;
+          width?: number | null;
+          workspace_id?: string;
+        };
+        Update: {
+          cached_path?: string | null;
+          checked_at?: string;
+          created_at?: string;
+          external_id?: string;
+          height?: number | null;
+          id?: string;
+          image_url?: string;
+          metadata?: Json;
+          object_url?: string;
+          perceptual_hash?: string | null;
+          provider_id?: string;
+          sha256?: string | null;
+          updated_at?: string;
+          width?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [];
+      };
+      pipeline_runs: {
+        Row: {
+          connection_id: string | null;
+          created_at: string;
+          due_at: string | null;
+          id: string;
+          kind: string;
+          mode: string;
+          policy_snapshot: Json;
+          request_key: string;
+          requested_by: string | null;
+          schedule_id: string | null;
+          slot_date: string | null;
+          state: string;
+          summary: Json;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          connection_id?: string | null;
+          created_at?: string;
+          due_at?: string | null;
+          id?: string;
+          kind?: string;
+          mode?: string;
+          policy_snapshot?: Json;
+          request_key?: string;
+          requested_by?: string | null;
+          schedule_id?: string | null;
+          slot_date?: string | null;
+          state?: string;
+          summary?: Json;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Update: {
+          connection_id?: string | null;
+          created_at?: string;
+          due_at?: string | null;
+          id?: string;
+          kind?: string;
+          mode?: string;
+          policy_snapshot?: Json;
+          request_key?: string;
+          requested_by?: string | null;
+          schedule_id?: string | null;
+          slot_date?: string | null;
+          state?: string;
+          summary?: Json;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [];
+      };
       asset_uploads: {
         Row: {
           content_type: string;
@@ -747,6 +990,21 @@ export type Database = {
       };
     };
     Functions: {
+      record_artwork_matches: {
+        Args: {
+          p_candidates: Json;
+          p_interpretation: Json;
+          p_ranker_version: string;
+          p_request_key: string;
+          p_verification_id: string;
+          p_workspace_id: string;
+        };
+        Returns: Database["public"]["Tables"]["pipeline_runs"]["Row"];
+      };
+      set_artwork_provider: {
+        Args: { p_adapter: string; p_enabled: boolean; p_workspace_id: string };
+        Returns: Database["public"]["Tables"]["artwork_providers"]["Row"];
+      };
       accept_invite: {
         Args: { p_token: string };
         Returns: {

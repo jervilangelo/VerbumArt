@@ -1,0 +1,1199 @@
+{
+ "source": "https://openaccess-api.clevelandart.org/api/artworks/",
+ "license": "Open Access metadata CC0 (clevelandart.org)",
+ "retrieved": "2026-12-11",
+ "items": [
+  {
+   "query": "lantern",
+   "record": {
+    "id": 136668,
+    "accession_number": "1961.206",
+    "share_license_status": "CC0",
+    "title": "The Lantern Night Excursion of Zhong Kui",
+    "creation_date": "late 1200s–early 1300s",
+    "creators": [
+     {
+      "description": "Yan Hui (Chinese, active 1270–1310)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "China, Yuan dynasty (1271–1368)"
+    ],
+    "technique": "handscroll; ink and slight color on silk",
+    "type": "Painting",
+    "department": "Chinese Art",
+    "url": "https://clevelandart.org/art/1961.206",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1961.206/1961.206_web.jpg",
+      "width": "900",
+      "height": "61"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1961.206/1961.206_print.jpg",
+      "width": "3400",
+      "height": "231"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "image": {
+      "height": 0.248,
+      "height_inch": 9,
+      "height_inch_fraction": 0.75,
+      "width": 2.403,
+      "width_inch": 94,
+      "width_inch_fraction": 0.625
+     },
+     "overall": {
+      "height": 0.257,
+      "height_inch": 10,
+      "height_inch_fraction": 0.125,
+      "width": 9.044,
+      "width_inch": 356,
+      "width_inch_fraction": 0.0625
+     }
+    }
+   }
+  },
+  {
+   "query": "lantern",
+   "record": {
+    "id": 128842,
+    "accession_number": "1951.454",
+    "share_license_status": "CC0",
+    "title": "Saint Peter Repentant",
+    "creation_date": "1645",
+    "creators": [
+     {
+      "description": "Georges de La Tour (French, 1593–1652)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "France"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "European Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1951.454",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1951.454/1951.454_web.jpg",
+      "width": "727",
+      "height": "893"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1951.454/1951.454_print.jpg",
+      "width": "2769",
+      "height": "3400"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 1.403,
+      "height_inch": 55,
+      "height_inch_fraction": 0.25,
+      "width": 1.191,
+      "width_inch": 46,
+      "width_inch_fraction": 0.875,
+      "depth": 0.07,
+      "depth_inch": 2,
+      "depth_inch_fraction": 0.75
+     },
+     "unframed": {
+      "height": 1.14,
+      "height_inch": 44,
+      "height_inch_fraction": 0.875,
+      "width": 0.95,
+      "width_inch": 37,
+      "width_inch_fraction": 0.375
+     }
+    }
+   }
+  },
+  {
+   "query": "lamp night",
+   "record": {
+    "id": 170888,
+    "accession_number": "2013.350.a",
+    "share_license_status": "CC0",
+    "title": "A Night Scene of Shiva Puja (recto)",
+    "creation_date": "c. 1760–70",
+    "creators": [
+     {
+      "description": "Muhammad Rizavi Hindi (Indian, active mid-1700s)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "Mughal India, Lucknow"
+    ],
+    "technique": "Gum tempera and gold on paper",
+    "type": "Painting",
+    "department": "Indian and Southeast Asian Art",
+    "url": "https://clevelandart.org/art/2013.350.a",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/2013.350.a/2013.350.a_web.jpg",
+      "width": "710",
+      "height": "900"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/2013.350.a/2013.350.a_print.jpg",
+      "width": "2681",
+      "height": "3400"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "painting only": {
+      "height": 0.145,
+      "height_inch": 5,
+      "height_inch_fraction": 0.6875,
+      "width": 0.111,
+      "width_inch": 4,
+      "width_inch_fraction": 0.375
+     },
+     "page": {
+      "height": 0.282,
+      "height_inch": 11,
+      "height_inch_fraction": 0.125,
+      "width": 0.241,
+      "width_inch": 9,
+      "width_inch_fraction": 0.5
+     }
+    }
+   }
+  },
+  {
+   "query": "lamp night",
+   "record": {
+    "id": 170887,
+    "accession_number": "2013.350",
+    "share_license_status": "CC0",
+    "title": "A night scene of Shiva puja (recto); Calligraphy (verso)",
+    "creation_date": "c. 1760–70",
+    "creators": [
+     {
+      "description": "Muhammad Rizavi Hindi (Indian, active mid-1700s)",
+      "role": "artist"
+     },
+     {
+      "description": "Ahmad al-Husaini",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "Mughal India, Lucknow"
+    ],
+    "technique": "Gum tempera and gold on paper",
+    "type": "Painting",
+    "department": "Indian and Southeast Asian Art",
+    "url": "https://clevelandart.org/art/2013.350",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/2013.350/2013.350_web.jpg",
+      "width": "900",
+      "height": "564"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/2013.350/2013.350_print.jpg",
+      "width": "3400",
+      "height": "2132"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "painting only": {
+      "height": 0.145,
+      "height_inch": 5,
+      "height_inch_fraction": 0.6875,
+      "width": 0.111,
+      "width_inch": 4,
+      "width_inch_fraction": 0.375
+     },
+     "page": {
+      "height": 0.282,
+      "height_inch": 11,
+      "height_inch_fraction": 0.125,
+      "width": 0.241,
+      "width_inch": 9,
+      "width_inch_fraction": 0.5
+     }
+    }
+   }
+  },
+  {
+   "query": "harvest",
+   "record": {
+    "id": 173542,
+    "accession_number": "1915.688",
+    "share_license_status": "CC0",
+    "title": "Harvest on the Roman Campagna",
+    "creation_date": "1868",
+    "creators": [
+     {
+      "description": "John Gadsby Chapman (American, 1808–1889)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "United States"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "American Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1915.688",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1915.688/1915.688_web.jpg",
+      "width": "1263",
+      "height": "488"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1915.688/1915.688_print.jpg",
+      "width": "3400",
+      "height": "1314"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "unframed": {
+      "height": 0.355,
+      "height_inch": 14,
+      "height_inch_fraction": 0.0,
+      "width": 0.914,
+      "width_inch": 36,
+      "width_inch_fraction": 0.0
+     }
+    }
+   }
+  },
+  {
+   "query": "harvest",
+   "record": {
+    "id": 118116,
+    "accession_number": "1939.234",
+    "share_license_status": "CC0",
+    "title": "Harvest Time",
+    "creation_date": "1864",
+    "creators": [
+     {
+      "description": "George Inness (American, 1825–1894)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "United States"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "American Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1939.234",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1939.234/1939.234_web.jpg",
+      "width": "1221",
+      "height": "893"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1939.234/1939.234_print.jpg",
+      "width": "2048",
+      "height": "1498"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "unframed": {
+      "height": 0.565,
+      "height_inch": 22,
+      "height_inch_fraction": 0.25,
+      "width": 0.768,
+      "width_inch": 30,
+      "width_inch_fraction": 0.25
+     }
+    }
+   }
+  },
+  {
+   "query": "storm",
+   "record": {
+    "id": 106088,
+    "accession_number": "1924.195",
+    "share_license_status": "CC0",
+    "title": "Early Morning After a Storm at Sea",
+    "creation_date": "1900–1903",
+    "creators": [
+     {
+      "description": "Winslow Homer (American, 1836–1910)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "United States"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "American Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1924.195",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1924.195/1924.195_web.jpg",
+      "width": "1263",
+      "height": "762"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1924.195/1924.195_print.jpg",
+      "width": "3400",
+      "height": "2050"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 1.11,
+      "height_inch": 43,
+      "height_inch_fraction": 0.6875,
+      "width": 1.6,
+      "width_inch": 63,
+      "width_inch_fraction": 0.0,
+      "depth": 0.12,
+      "depth_inch": 4,
+      "depth_inch_fraction": 0.75
+     },
+     "unframed": {
+      "height": 0.768,
+      "height_inch": 30,
+      "height_inch_fraction": 0.25,
+      "width": 1.27,
+      "width_inch": 50,
+      "width_inch_fraction": 0.0
+     }
+    }
+   }
+  },
+  {
+   "query": "storm",
+   "record": {
+    "id": 144732,
+    "accession_number": "1969.52",
+    "share_license_status": "CC0",
+    "title": "Storm in the Mountains",
+    "creation_date": "1847",
+    "creators": [
+     {
+      "description": "Frederic Edwin Church (American, 1826–1900)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "United States"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "American Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1969.52",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1969.52/1969.52_web.jpg",
+      "width": "742",
+      "height": "893"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1969.52/1969.52_print.jpg",
+      "width": "2824",
+      "height": "3400"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 0.987,
+      "height_inch": 38,
+      "height_inch_fraction": 0.875,
+      "width": 0.864,
+      "width_inch": 34,
+      "width_inch_fraction": 0.0,
+      "depth": 0.092,
+      "depth_inch": 3,
+      "depth_inch_fraction": 0.625
+     },
+     "unframed": {
+      "height": 0.755,
+      "height_inch": 29,
+      "height_inch_fraction": 0.75,
+      "width": 0.628,
+      "width_inch": 24,
+      "width_inch_fraction": 0.75
+     },
+     "former": {
+      "height": 0.945,
+      "height_inch": 37,
+      "height_inch_fraction": 0.1875,
+      "width": 0.815,
+      "width_inch": 32,
+      "width_inch_fraction": 0.0625,
+      "depth": 0.09,
+      "depth_inch": 3,
+      "depth_inch_fraction": 0.5625
+     }
+    }
+   }
+  },
+  {
+   "query": "sunrise",
+   "record": {
+    "id": 159836,
+    "accession_number": "1997.148",
+    "share_license_status": "CC0",
+    "title": "Tiger Family",
+    "creation_date": "late 1800s",
+    "creators": [],
+    "culture": [
+     "Korea, Joseon dynasty (1392–1910)"
+    ],
+    "technique": "hanging scroll; ink and color on paper",
+    "type": "Painting",
+    "department": "Korean Art",
+    "url": "https://clevelandart.org/art/1997.148",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1997.148/1997.148_web.jpg",
+      "width": "478",
+      "height": "893"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1997.148/1997.148_print.jpg",
+      "width": "1820",
+      "height": "3400"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "image": {
+      "height": 1.7,
+      "height_inch": 66,
+      "height_inch_fraction": 0.9375,
+      "width": 0.904,
+      "width_inch": 35,
+      "width_inch_fraction": 0.5625
+     },
+     "overall": {
+      "height": 2.625,
+      "height_inch": 103,
+      "height_inch_fraction": 0.375,
+      "width": 1.151,
+      "width_inch": 45,
+      "width_inch_fraction": 0.3125
+     }
+    }
+   }
+  },
+  {
+   "query": "sunrise",
+   "record": {
+    "id": 137808,
+    "accession_number": "1962.279.311.a",
+    "share_license_status": "CC0",
+    "title": "The parrot addresses Khujasta at the beginning of the forty-ninth night, from a Tuti-nama (Tales of a Parrot): Forty-Ninth Night",
+    "creation_date": "c. 1560",
+    "creators": [],
+    "culture": [
+     "Mughal India, court of Akbar (reigned 1556–1605)"
+    ],
+    "technique": "gum tempera, ink, and gold on paper",
+    "type": "Painting",
+    "department": "Indian and Southeast Asian Art",
+    "url": "https://clevelandart.org/art/1962.279.311.a",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1962.279.311.a/1962.279.311.a_web.jpg",
+      "width": "585",
+      "height": "900"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1962.279.311.a/1962.279.311.a_print.jpg",
+      "width": "2209",
+      "height": "3400"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "overall": {
+      "height": 0.203,
+      "height_inch": 8,
+      "height_inch_fraction": 0.0,
+      "width": 0.14,
+      "width_inch": 5,
+      "width_inch_fraction": 0.5
+     },
+     "painting only": {
+      "height": 0.088,
+      "height_inch": 3,
+      "height_inch_fraction": 0.4375,
+      "width": 0.1,
+      "width_inch": 3,
+      "width_inch_fraction": 0.9375
+     }
+    }
+   }
+  },
+  {
+   "query": "prayer",
+   "record": {
+    "id": 143195,
+    "accession_number": "1967.16",
+    "share_license_status": "CC0",
+    "title": "An Elderly Man in Prayer",
+    "creation_date": "1660s or later",
+    "creators": [
+     {
+      "description": "Rembrandt van Rijn (Dutch, 1606–1669)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "Netherlands"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "European Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1967.16",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1967.16/1967.16_web.jpg",
+      "width": "738",
+      "height": "893"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1967.16/1967.16_print.jpg",
+      "width": "2809",
+      "height": "3400"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 1.194,
+      "height_inch": 47,
+      "height_inch_fraction": 0.0,
+      "width": 1.067,
+      "width_inch": 42,
+      "width_inch_fraction": 0.0,
+      "depth": 0.159,
+      "depth_inch": 6,
+      "depth_inch_fraction": 0.25
+     },
+     "unframed": {
+      "height": 0.873,
+      "height_inch": 34,
+      "height_inch_fraction": 0.375,
+      "width": 0.72,
+      "width_inch": 28,
+      "width_inch_fraction": 0.375
+     }
+    }
+   }
+  },
+  {
+   "query": "prayer",
+   "record": {
+    "id": 128391,
+    "accession_number": "1951.355",
+    "share_license_status": "CC0",
+    "title": "Portrait of a Family Playing Music",
+    "creation_date": "1663",
+    "creators": [
+     {
+      "description": "Pieter de Hooch (Dutch, 1629–1684)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "Netherlands"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "European Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1951.355",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1951.355/1951.355_web.jpg",
+      "width": "900",
+      "height": "759"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1951.355/1951.355_print.jpg",
+      "width": "3400",
+      "height": "2867"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 1.245,
+      "height_inch": 49,
+      "height_inch_fraction": 0.0,
+      "width": 1.425,
+      "width_inch": 56,
+      "width_inch_fraction": 0.125,
+      "depth": 0.07,
+      "depth_inch": 2,
+      "depth_inch_fraction": 0.75
+     },
+     "unframed": {
+      "height": 0.987,
+      "height_inch": 38,
+      "height_inch_fraction": 0.875,
+      "width": 1.167,
+      "width_inch": 45,
+      "width_inch_fraction": 0.9375
+     }
+    }
+   }
+  },
+  {
+   "query": "road",
+   "record": {
+    "id": 125249,
+    "accession_number": "1947.209",
+    "share_license_status": "CC0",
+    "title": "The Large Plane Trees (Road Menders at Saint-Rémy)",
+    "creation_date": "1889",
+    "creators": [
+     {
+      "description": "Vincent van Gogh (Dutch, 1853–1890)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "Netherlands"
+    ],
+    "technique": "oil on fabric",
+    "type": "Painting",
+    "department": "Modern European Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1947.209",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1947.209/1947.209_web.jpg",
+      "width": "900",
+      "height": "718"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1947.209/1947.209_print.jpg",
+      "width": "3400",
+      "height": "2713"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 1.045,
+      "height_inch": 41,
+      "height_inch_fraction": 0.125,
+      "width": 1.245,
+      "width_inch": 49,
+      "width_inch_fraction": 0.0,
+      "depth": 0.076,
+      "depth_inch": 3,
+      "depth_inch_fraction": 0.0
+     },
+     "unframed": {
+      "height": 0.734,
+      "height_inch": 28,
+      "height_inch_fraction": 0.875,
+      "width": 0.918,
+      "width_inch": 36,
+      "width_inch_fraction": 0.125
+     }
+    }
+   }
+  },
+  {
+   "query": "road",
+   "record": {
+    "id": 357163,
+    "accession_number": "2019.167",
+    "share_license_status": "CC0",
+    "title": "Road to Shu",
+    "creation_date": "1743",
+    "creators": [
+     {
+      "description": "Yuan Yao (Chinese, active mid-1700s)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "China, Qing dynasty (1644–1911), Qianlong reign (1736–95)"
+    ],
+    "technique": "Hanging scroll; ink and color on silk",
+    "type": "Painting",
+    "department": "Chinese Art",
+    "url": "https://clevelandart.org/art/2019.167",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/2019.167/2019.167_web.jpg",
+      "width": "900",
+      "height": "663"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/2019.167/2019.167_print.jpg",
+      "width": "3400",
+      "height": "2505"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "painting only": {
+      "height": 1.87,
+      "height_inch": 73,
+      "height_inch_fraction": 0.625,
+      "width": 2.565,
+      "width_inch": 101,
+      "width_inch_fraction": 0.0
+     },
+     "overall": {
+      "height": 2.721,
+      "height_inch": 107,
+      "height_inch_fraction": 0.125,
+      "width": 2.7,
+      "width_inch": 106,
+      "width_inch_fraction": 0.3125
+     },
+     "overall with knobs": {
+      "height": 2.7,
+      "height_inch": 106,
+      "height_inch_fraction": 0.3125,
+      "width": 2.84,
+      "width_inch": 111,
+      "width_inch_fraction": 0.8125
+     },
+     "No Extent Specified": {}
+    }
+   }
+  },
+  {
+   "query": "sea",
+   "record": {
+    "id": 149665,
+    "accession_number": "1979.57",
+    "share_license_status": "CC0",
+    "title": "Ruin by the Sea",
+    "creation_date": "1881",
+    "creators": [
+     {
+      "description": "Arnold Böcklin (Swiss, 1827–1901)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "Switzerland"
+    ],
+    "technique": "oil on fabric",
+    "type": "Painting",
+    "department": "Modern European Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1979.57",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1979.57/1979.57_web.jpg",
+      "width": "656",
+      "height": "893"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1979.57/1979.57_print.jpg",
+      "width": "2498",
+      "height": "3400"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 1.321,
+      "height_inch": 52,
+      "height_inch_fraction": 0.0,
+      "width": 1.029,
+      "width_inch": 40,
+      "width_inch_fraction": 0.5,
+      "depth": 0.083,
+      "depth_inch": 3,
+      "depth_inch_fraction": 0.25
+     },
+     "unframed": {
+      "height": 1.11,
+      "height_inch": 43,
+      "height_inch_fraction": 0.6875,
+      "width": 0.82,
+      "width_inch": 32,
+      "width_inch_fraction": 0.3125
+     }
+    }
+   }
+  },
+  {
+   "query": "sea",
+   "record": {
+    "id": 106088,
+    "accession_number": "1924.195",
+    "share_license_status": "CC0",
+    "title": "Early Morning After a Storm at Sea",
+    "creation_date": "1900–1903",
+    "creators": [
+     {
+      "description": "Winslow Homer (American, 1836–1910)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "United States"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "American Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1924.195",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1924.195/1924.195_web.jpg",
+      "width": "1263",
+      "height": "762"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1924.195/1924.195_print.jpg",
+      "width": "3400",
+      "height": "2050"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 1.11,
+      "height_inch": 43,
+      "height_inch_fraction": 0.6875,
+      "width": 1.6,
+      "width_inch": 63,
+      "width_inch_fraction": 0.0,
+      "depth": 0.12,
+      "depth_inch": 4,
+      "depth_inch_fraction": 0.75
+     },
+     "unframed": {
+      "height": 0.768,
+      "height_inch": 30,
+      "height_inch_fraction": 0.25,
+      "width": 1.27,
+      "width_inch": 50,
+      "width_inch_fraction": 0.0
+     }
+    }
+   }
+  },
+  {
+   "query": "candle",
+   "record": {
+    "id": 141476,
+    "accession_number": "1964.89",
+    "share_license_status": "CC0",
+    "title": "Portrait of Jean-Gabriel du Theil at the Signing of the Treaty of Vienna",
+    "creation_date": "1738–40",
+    "creators": [
+     {
+      "description": "Jacques André Joseph Aved (French, 1702–1766)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "France"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "European Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1964.89",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1964.89/1964.89_web.jpg",
+      "width": "661",
+      "height": "900"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1964.89/1964.89_print.jpg",
+      "width": "2497",
+      "height": "3400"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 1.535,
+      "height_inch": 60,
+      "height_inch_fraction": 0.4375,
+      "width": 1.215,
+      "width_inch": 47,
+      "width_inch_fraction": 0.8125,
+      "depth": 0.135,
+      "depth_inch": 5,
+      "depth_inch_fraction": 0.3125
+     },
+     "unframed": {
+      "height": 1.245,
+      "height_inch": 49,
+      "height_inch_fraction": 0.0,
+      "width": 0.924,
+      "width_inch": 36,
+      "width_inch_fraction": 0.375
+     }
+    }
+   }
+  },
+  {
+   "query": "candle",
+   "record": {
+    "id": 143803,
+    "accession_number": "1968.23",
+    "share_license_status": "CC0",
+    "title": "Samson and Delilah",
+    "creation_date": "c. 1616",
+    "creators": [
+     {
+      "description": "Gerrit van Honthorst (Dutch, 1592–1656)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "Netherlands"
+    ],
+    "technique": "oil on canvas",
+    "type": "Painting",
+    "department": "European Painting and Sculpture",
+    "url": "https://clevelandart.org/art/1968.23",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1968.23/1968.23_web.jpg",
+      "width": "646",
+      "height": "893"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1968.23/1968.23_print.jpg",
+      "width": "2459",
+      "height": "3400"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "framed": {
+      "height": 1.584,
+      "height_inch": 62,
+      "height_inch_fraction": 0.375,
+      "width": 1.225,
+      "width_inch": 48,
+      "width_inch_fraction": 0.25,
+      "depth": 0.118,
+      "depth_inch": 4,
+      "depth_inch_fraction": 0.625
+     },
+     "case": {
+      "height": 1.397,
+      "height_inch": 55,
+      "height_inch_fraction": 0.0,
+      "width": 1.778,
+      "width_inch": 70,
+      "width_inch_fraction": 0.0,
+      "depth": 0.28,
+      "depth_inch": 11,
+      "depth_inch_fraction": 0.0
+     },
+     "unframed": {
+      "height": 1.29,
+      "height_inch": 50,
+      "height_inch_fraction": 0.8125,
+      "width": 0.94,
+      "width_inch": 37,
+      "width_inch_fraction": 0.0
+     }
+    }
+   }
+  },
+  {
+   "query": "winter",
+   "record": {
+    "id": 153737,
+    "accession_number": "1987.40.2",
+    "share_license_status": "CC0",
+    "title": "Winter and Summer Flowers",
+    "creation_date": "c. 1600",
+    "creators": [
+     {
+      "description": "Kaihō Yūshō (Japanese, 1533–1615)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "Japan, Momoyama period (1573–1615)"
+    ],
+    "technique": "One of a pair of six-panel folding screens; ink, color, and gold on paper",
+    "type": "Painting",
+    "department": "Japanese Art",
+    "url": "https://clevelandart.org/art/1987.40.2",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1987.40.2/1987.40.2_web.jpg",
+      "width": "900",
+      "height": "417"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1987.40.2/1987.40.2_print.jpg",
+      "width": "3400",
+      "height": "1574"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "image": {
+      "height": 1.57,
+      "height_inch": 61,
+      "height_inch_fraction": 0.8125,
+      "width": 3.582,
+      "width_inch": 141,
+      "width_inch_fraction": 0.0
+     },
+     "overall": {
+      "height": 1.696,
+      "height_inch": 66,
+      "height_inch_fraction": 0.75,
+      "width": 3.708,
+      "width_inch": 146,
+      "width_inch_fraction": 0.0
+     },
+     "panel": {
+      "height": 1.696,
+      "height_inch": 66,
+      "height_inch_fraction": 0.75,
+      "width": 0.616,
+      "width_inch": 24,
+      "width_inch_fraction": 0.25
+     },
+     "with frame": {
+      "height": 1.732,
+      "height_inch": 68,
+      "height_inch_fraction": 0.1875,
+      "width": 3.744,
+      "width_inch": 147,
+      "width_inch_fraction": 0.375
+     }
+    }
+   }
+  },
+  {
+   "query": "winter",
+   "record": {
+    "id": 153736,
+    "accession_number": "1987.40.1",
+    "share_license_status": "CC0",
+    "title": "Winter and Summer Flowers",
+    "creation_date": "c. 1600",
+    "creators": [
+     {
+      "description": "Kaihō Yūshō (Japanese, 1533–1615)",
+      "role": "artist"
+     }
+    ],
+    "culture": [
+     "Japan, Momoyama period (1573–1615)"
+    ],
+    "technique": "One of a pair of six-panel folding screens; ink, color, and gold on paper",
+    "type": "Painting",
+    "department": "Japanese Art",
+    "url": "https://clevelandart.org/art/1987.40.1",
+    "images": {
+     "web": {
+      "url": "https://openaccess-cdn.clevelandart.org/1987.40.1/1987.40.1_web.jpg",
+      "width": "900",
+      "height": "416"
+     },
+     "print": {
+      "url": "https://openaccess-cdn.clevelandart.org/1987.40.1/1987.40.1_print.jpg",
+      "width": "3400",
+      "height": "1571"
+     }
+    },
+    "image_copyright": null,
+    "copyright": null,
+    "credit_line": null,
+    "dimensions": {
+     "image": {
+      "height": 1.57,
+      "height_inch": 61,
+      "height_inch_fraction": 0.8125,
+      "width": 3.576,
+      "width_inch": 140,
+      "width_inch_fraction": 0.8125
+     },
+     "overall": {
+      "height": 1.696,
+      "height_inch": 66,
+      "height_inch_fraction": 0.75,
+      "width": 3.702,
+      "width_inch": 145,
+      "width_inch_fraction": 0.75
+     },
+     "panel": {
+      "height": 1.696,
+      "height_inch": 66,
+      "height_inch_fraction": 0.75,
+      "width": 0.617,
+      "width_inch": 24,
+      "width_inch_fraction": 0.3125
+     },
+     "with frame": {
+      "height": 1.732,
+      "height_inch": 68,
+      "height_inch_fraction": 0.1875,
+      "width": 3.738,
+      "width_inch": 147,
+      "width_inch_fraction": 0.1875
+     }
+    }
+   }
+  }
+ ],
+ "negatives": []
+}

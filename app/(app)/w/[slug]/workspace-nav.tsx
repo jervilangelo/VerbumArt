@@ -11,6 +11,7 @@ export function WorkspaceNav({ slug }: { slug: string }) {
   const items = [
     { href: base, label: "Overview", exact: true },
     { href: `${base}/quotes`, label: "Quotations" },
+    { href: `${base}/artwork`, label: "Artwork" },
     { href: `${base}/settings/sources`, label: "Sources" },
     { href: `${base}/settings/members`, label: "Members" },
     { href: `${base}/settings/brand`, label: "Branding" },
