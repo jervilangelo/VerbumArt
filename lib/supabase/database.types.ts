@@ -1,135 +1,508 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
-type ProfileRow = {
-  avatar_path: string | null;
-  created_at: string;
-  display_name: string;
-  id: string;
-  locale: string;
-  updated_at: string;
-  version: number;
-};
-type WorkspaceRow = {
-  active_branding_id: string | null;
-  created_at: string;
-  deleted_at: string | null;
-  disabled_at: string | null;
-  id: string;
-  name: string;
-  policy: Json;
-  policy_version: number;
-  slug: string;
-  timezone: string;
-  updated_at: string;
-  version: number;
-};
-type MemberRow = {
-  can_publish: boolean;
-  created_at: string;
-  id: string;
-  role: string;
-  updated_at: string;
-  user_id: string;
-  version: number;
-  workspace_id: string;
-};
-type InviteRow = {
-  can_publish: boolean;
-  consumed_at: string | null;
-  consumed_by: string | null;
-  created_at: string;
-  email_digest: string;
-  email_hint: string;
-  expires_at: string;
-  id: string;
-  inviter_id: string | null;
-  revoked_at: string | null;
-  role: string;
-  token_digest: string;
-  workspace_id: string;
-};
-type UploadRow = {
-  content_type: string;
-  created_at: string;
-  expires_at: string;
-  id: string;
-  object_path: string;
-  purpose: string;
-  reserved_by: string | null;
-  sha256: string;
-  size_bytes: number;
-  status: string;
-  uploaded_at: string | null;
-  workspace_id: string;
-};
-type BrandingRow = {
-  created_at: string;
-  created_by: string | null;
-  id: string;
-  logo_path: string | null;
-  logo_upload_id: string | null;
-  palette: Json;
-  revision: number;
-  typography: Json;
-  watermark: Json;
-  workspace_id: string;
-};
-type LogRow = {
-  actor_id: string | null;
-  actor_role: string | null;
-  created_at: string;
-  details: Json;
-  event: string;
-  id: string;
-  level: string;
-  trace_id: string | null;
-  workspace_id: string;
-};
-
-type Table<Row> = { Row: Row; Insert: Partial<Row>; Update: Partial<Row>; Relationships: [] };
-
 export type Database = {
   public: {
     Tables: {
-      asset_uploads: Table<UploadRow>;
-      branding_configs: Table<BrandingRow>;
-      execution_logs: Table<LogRow>;
-      profiles: Table<ProfileRow>;
-      workspace_invites: Table<InviteRow>;
-      workspace_members: Table<MemberRow>;
-      workspaces: Table<WorkspaceRow>;
+      asset_uploads: {
+        Row: {
+          content_type: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          object_path: string;
+          purpose: string;
+          reserved_by: string | null;
+          sha256: string;
+          size_bytes: number;
+          status: string;
+          uploaded_at: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_type: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          object_path: string;
+          purpose: string;
+          reserved_by?: string | null;
+          sha256: string;
+          size_bytes: number;
+          status?: string;
+          uploaded_at?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          content_type?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          object_path?: string;
+          purpose?: string;
+          reserved_by?: string | null;
+          sha256?: string;
+          size_bytes?: number;
+          status?: string;
+          uploaded_at?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asset_uploads_reserved_by_fkey";
+            columns: ["reserved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "asset_uploads_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      branding_configs: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          logo_path: string | null;
+          logo_upload_id: string | null;
+          palette: NonNullable<Json>;
+          revision: number;
+          typography: NonNullable<Json>;
+          watermark: NonNullable<Json>;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          logo_path?: string | null;
+          logo_upload_id?: string | null;
+          palette: NonNullable<Json>;
+          revision: number;
+          typography: NonNullable<Json>;
+          watermark?: NonNullable<Json>;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          logo_path?: string | null;
+          logo_upload_id?: string | null;
+          palette?: NonNullable<Json>;
+          revision?: number;
+          typography?: NonNullable<Json>;
+          watermark?: NonNullable<Json>;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "branding_configs_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "branding_configs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "branding_configs_workspace_id_logo_upload_id_fkey";
+            columns: ["workspace_id", "logo_upload_id"];
+            isOneToOne: false;
+            referencedRelation: "asset_uploads";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
+      execution_logs: {
+        Row: {
+          actor_id: string | null;
+          actor_role: string | null;
+          created_at: string;
+          details: NonNullable<Json>;
+          event: string;
+          id: string;
+          level: string;
+          trace_id: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          actor_role?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          event: string;
+          id?: string;
+          level?: string;
+          trace_id?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          actor_role?: string | null;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          event?: string;
+          id?: string;
+          level?: string;
+          trace_id?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "execution_logs_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "execution_logs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_path: string | null;
+          created_at: string;
+          display_name: string;
+          id: string;
+          locale: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_path?: string | null;
+          created_at?: string;
+          display_name: string;
+          id: string;
+          locale?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          avatar_path?: string | null;
+          created_at?: string;
+          display_name?: string;
+          id?: string;
+          locale?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
+      workspace_invites: {
+        Row: {
+          can_publish: boolean;
+          consumed_at: string | null;
+          consumed_by: string | null;
+          created_at: string;
+          email_digest: string;
+          email_hint: string;
+          expires_at: string;
+          id: string;
+          inviter_id: string | null;
+          revoked_at: string | null;
+          role: string;
+          token_digest: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          can_publish?: boolean;
+          consumed_at?: string | null;
+          consumed_by?: string | null;
+          created_at?: string;
+          email_digest: string;
+          email_hint: string;
+          expires_at?: string;
+          id?: string;
+          inviter_id?: string | null;
+          revoked_at?: string | null;
+          role: string;
+          token_digest: string;
+          workspace_id: string;
+        };
+        Update: {
+          can_publish?: boolean;
+          consumed_at?: string | null;
+          consumed_by?: string | null;
+          created_at?: string;
+          email_digest?: string;
+          email_hint?: string;
+          expires_at?: string;
+          id?: string;
+          inviter_id?: string | null;
+          revoked_at?: string | null;
+          role?: string;
+          token_digest?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workspace_invites_consumed_by_fkey";
+            columns: ["consumed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workspace_invites_inviter_id_fkey";
+            columns: ["inviter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workspace_invites_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      workspace_members: {
+        Row: {
+          can_publish: boolean;
+          created_at: string;
+          id: string;
+          role: string;
+          updated_at: string;
+          user_id: string;
+          version: number;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          can_publish?: boolean;
+          created_at?: string;
+          id?: string;
+          role: string;
+          updated_at?: string;
+          user_id: string;
+          version?: number;
+          workspace_id: string;
+        };
+        Update: {
+          can_publish?: boolean;
+          created_at?: string;
+          id?: string;
+          role?: string;
+          updated_at?: string;
+          user_id?: string;
+          version?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      workspaces: {
+        Row: {
+          active_branding_id: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          disabled_at: string | null;
+          id: string;
+          name: string;
+          policy: NonNullable<Json>;
+          policy_version: number;
+          slug: string;
+          timezone: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active_branding_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          disabled_at?: string | null;
+          id?: string;
+          name: string;
+          policy?: NonNullable<Json>;
+          policy_version?: number;
+          slug: string;
+          timezone?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          active_branding_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          disabled_at?: string | null;
+          id?: string;
+          name?: string;
+          policy?: NonNullable<Json>;
+          policy_version?: number;
+          slug?: string;
+          timezone?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workspaces_active_branding_fk";
+            columns: ["id", "active_branding_id"];
+            isOneToOne: false;
+            referencedRelation: "branding_configs";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
     };
-    Views: { [_ in never]: never };
+    Views: {
+      [_ in never]: never;
+    };
     Functions: {
       accept_invite: {
         Args: { p_token: string };
-        Returns: { name: string; slug: string; workspace_id: string }[];
+        Returns: {
+          name: string;
+          slug: string;
+          workspace_id: string;
+        }[];
       };
       activate_branding: {
         Args: { p_branding_id: string; p_expected_policy_version: number; p_workspace_id: string };
-        Returns: WorkspaceRow;
+        Returns: {
+          active_branding_id: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          disabled_at: string | null;
+          id: string;
+          name: string;
+          policy: NonNullable<Json>;
+          policy_version: number;
+          slug: string;
+          timezone: string;
+          updated_at: string;
+          version: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "workspaces";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
-      complete_asset_upload: { Args: { p_upload_id: string }; Returns: UploadRow };
+      complete_asset_upload: {
+        Args: { p_upload_id: string };
+        Returns: {
+          content_type: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          object_path: string;
+          purpose: string;
+          reserved_by: string | null;
+          sha256: string;
+          size_bytes: number;
+          status: string;
+          uploaded_at: string | null;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "asset_uploads";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       create_branding_revision: {
         Args: {
-          p_logo_upload_id: string | null;
+          p_logo_upload_id?: string;
           p_palette: Json;
           p_typography: Json;
           p_watermark: Json;
           p_workspace_id: string;
         };
-        Returns: BrandingRow;
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          logo_path: string | null;
+          logo_upload_id: string | null;
+          palette: NonNullable<Json>;
+          revision: number;
+          typography: NonNullable<Json>;
+          watermark: NonNullable<Json>;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "branding_configs";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       create_invite: {
         Args: { p_can_publish: boolean; p_email: string; p_role: string; p_workspace_id: string };
-        Returns: { email_hint: string; expires_at: string; invite_id: string; token: string }[];
+        Returns: {
+          email_hint: string;
+          expires_at: string;
+          invite_id: string;
+          token: string;
+        }[];
       };
       create_workspace: {
         Args: { p_name: string; p_slug: string; p_timezone: string };
-        Returns: WorkspaceRow;
+        Returns: {
+          active_branding_id: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          disabled_at: string | null;
+          id: string;
+          name: string;
+          policy: NonNullable<Json>;
+          policy_version: number;
+          slug: string;
+          timezone: string;
+          updated_at: string;
+          version: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "workspaces";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       delete_workspace: { Args: { p_confirm_slug: string; p_workspace_id: string }; Returns: undefined };
-      readiness_probe: { Args: never; Returns: boolean };
+      readiness_probe: { Args: Record<PropertyKey, never>; Returns: boolean };
       reject_asset_upload: { Args: { p_upload_id: string }; Returns: undefined };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
       reserve_asset_upload: {
@@ -140,23 +513,200 @@ export type Database = {
           p_size_bytes: number;
           p_workspace_id: string;
         };
-        Returns: UploadRow;
+        Returns: {
+          content_type: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          object_path: string;
+          purpose: string;
+          reserved_by: string | null;
+          sha256: string;
+          size_bytes: number;
+          status: string;
+          uploaded_at: string | null;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "asset_uploads";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       revoke_invite: { Args: { p_invite_id: string }; Returns: undefined };
       update_member: {
         Args: { p_can_publish: boolean; p_expected_version: number; p_member_id: string; p_role: string };
-        Returns: MemberRow;
+        Returns: {
+          can_publish: boolean;
+          created_at: string;
+          id: string;
+          role: string;
+          updated_at: string;
+          user_id: string;
+          version: number;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "workspace_members";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       update_profile: {
         Args: { p_display_name: string; p_expected_version: number; p_locale: string };
-        Returns: ProfileRow;
+        Returns: {
+          avatar_path: string | null;
+          created_at: string;
+          display_name: string;
+          id: string;
+          locale: string;
+          updated_at: string;
+          version: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       update_workspace: {
         Args: { p_expected_version: number; p_name: string; p_timezone: string; p_workspace_id: string };
-        Returns: WorkspaceRow;
+        Returns: {
+          active_branding_id: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          disabled_at: string | null;
+          id: string;
+          name: string;
+          policy: NonNullable<Json>;
+          policy_version: number;
+          slug: string;
+          timezone: string;
+          updated_at: string;
+          version: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "workspaces";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
     };
-    Enums: { [_ in never]: never };
-    CompositeTypes: { [_ in never]: never };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
   };
 };
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    keyof (DefaultSchema["Tables"] & DefaultSchema["Views"]) | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;

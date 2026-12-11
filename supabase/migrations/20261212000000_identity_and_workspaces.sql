@@ -1076,7 +1076,7 @@ create function public.create_branding_revision(
   p_palette jsonb,
   p_typography jsonb,
   p_watermark jsonb,
-  p_logo_upload_id uuid
+  p_logo_upload_id uuid default null
 )
 returns public.branding_configs
 language plpgsql

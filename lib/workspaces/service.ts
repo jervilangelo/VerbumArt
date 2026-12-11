@@ -433,7 +433,7 @@ export async function createBrandingRevision(
       p_palette: input.palette,
       p_typography: input.typography,
       p_watermark: watermark,
-      p_logo_upload_id: input.logoUploadId ?? null,
+      ...(input.logoUploadId ? { p_logo_upload_id: input.logoUploadId } : {}),
     }),
   );
   return toBranding(row);
