@@ -343,5 +343,5 @@ Scoring criteria (1–5 each, equal weights): idea clarity, distinction, relevan
 - [x] Maintainer selected the concept (Open Canvas, 10 Dec 2026).
 - [ ] Professional trademark and reverse-image search before commercial registration. Rounded open-frame marks are common, so check the symbol as well as the name.
 - [ ] Match Pantone and CMYK values against a physical swatch before print.
-- [ ] Phase 1 wires the favicon, app icons, OG image, fonts and tokens into the Next.js app (§12).
+- [x] Phase 1 wires the favicon, app icons, OG image, fonts and tokens into the Next.js app (§12). `pnpm brand:sync` copies the masters and `pnpm brand:check` (run in CI) fails if a served copy drifts from its master. The token stylesheet is imported directly from `assets/branding/tokens/`.
 - [ ] The README now uses the new tagline. MASTER_PLAN.md keeps its header line "Create. Curate. Publish. Automatically." until the maintainer adopts the change.

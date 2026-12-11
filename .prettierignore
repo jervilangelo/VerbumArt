@@ -1,0 +1,15 @@
+# Generated or vendored
+pnpm-lock.yaml
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+supabase/.temp/
+public/brand/
+
+# Hand-authored documents and design assets keep their own formatting
+*.md
+assets/
+supabase/config.jsonc

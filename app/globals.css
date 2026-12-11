@@ -1,0 +1,176 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+/* Single source of truth for platform tokens (docs/branding/BRAND_GUIDELINES.md §12). */
+@import "../assets/branding/tokens/verbumart-tokens.css";
+
+/* Dark mode follows the [data-theme="dark"] attribute that next-themes sets on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * shadcn/ui semantic variables, mapped onto the VerbumArt tokens. Components only ever use these
+ * names, so a token change in assets/branding/ restyles the whole shell.
+ */
+:root {
+  /* next/font supplies the loaded families. The token fallbacks stay in place behind them. */
+  --va-font-serif: var(--font-source-serif), "Source Serif 4", Georgia, "Times New Roman", serif;
+  --va-font-sans:
+    var(--font-source-sans), "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --background: var(--va-background);
+  --foreground: var(--va-text);
+  --card: var(--va-surface);
+  --card-foreground: var(--va-text);
+  --popover: var(--va-surface);
+  --popover-foreground: var(--va-text);
+  --primary: var(--va-primary);
+  --primary-foreground: var(--va-on-primary);
+  --secondary: var(--va-surface-muted);
+  --secondary-foreground: var(--va-text);
+  --muted: var(--va-surface-muted);
+  --muted-foreground: var(--va-text-muted);
+  --accent: var(--va-surface-muted);
+  --accent-foreground: var(--va-text);
+  --destructive: #b3261e;
+  --border: var(--va-border);
+  --input: var(--va-border-control);
+  --ring: var(--va-focus);
+  --radius: 0.5rem;
+
+  /* Brand roles that shadcn has no name for. */
+  --brand-slate: var(--va-secondary);
+  --brand-sienna: var(--va-accent);
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+[data-theme="dark"] {
+  --destructive: #f2b8b5;
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-slate: var(--brand-slate);
+  --color-sienna: var(--brand-sienna);
+
+  --font-serif: var(--va-font-serif);
+  --font-sans: var(--va-font-sans);
+  --font-mono: var(--va-font-mono);
+
+  --radius-sm: var(--va-radius-sm);
+  --radius-md: var(--va-radius-md);
+  --radius-lg: var(--va-radius-lg);
+
+  --shadow-overlay: var(--shadow-overlay);
+  --ease-brand: var(--va-ease);
+  --default-transition-duration: var(--va-duration-fast);
+  --default-transition-timing-function: var(--va-ease);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Brand guidelines §10: 2 px focus ring in --va-focus, offset 2 px, on every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--va-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--va-primary) 22%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Type scale from the brand guidelines §6, as utilities. */
+@utility text-display {
+  font-family: var(--va-font-serif);
+  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 2.875rem;
+  letter-spacing: -0.005em;
+  @media (width >= 48rem) {
+    font-size: 3rem;
+    line-height: 3.375rem;
+  }
+}
+
+@utility text-page-title {
+  font-family: var(--va-font-serif);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 2.5rem;
+}
+
+@utility text-section {
+  font-family: var(--va-font-sans);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+@utility text-support {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+@utility text-quote {
+  font-family: var(--va-font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+@utility text-eyebrow {
+  font-family: var(--va-font-sans);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

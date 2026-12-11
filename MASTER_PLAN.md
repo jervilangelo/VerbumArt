@@ -1,7 +1,7 @@
 # VerbumArt master plan
 
 **Create. Curate. Publish. Automatically.**
-Architecture baseline · 10 December 2026 · Documentation only
+Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 2 (Phases 0–1 implemented, see §11)
 
 ## 1. Product and decision status
 
@@ -423,7 +423,7 @@ At one final 1.5 MB PNG daily, estimate 45 MB per 30 days and ~548 MB annually. 
 
 ## 11. Development roadmap
 
-Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task.
+Every phase closes with a reviewed change set, passing applicable regression tests, verified artifacts and updated plan decisions. Paths below describe future work. Phase 0 is the first implementation task. Phases 0 and 1 are implemented (status notes in each phase); Phase 2 is next.
 
 ### Phase 0 — Brand identity and design foundation
 
@@ -444,6 +444,28 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 **Deliverables, tests and exit.** Deliver the selection record, assets and approved guidelines. Record visual checks at true icon sizes, on light/dark shells and social preview crops, SVG audit results, recorded redistribution rights and contrast measurements for every semantic pairing. Exit after a concept is selected and all inventory variants and accessibility checks pass, with favicon and app icon ready for Phase 1. Principal risks are generic marks, tiny-size detail loss, insufficient contrast and font restrictions. Iterate or choose a licensed alternative. This blueprint creates the specification only.
 
 ### Phase 1 — Application foundation
+
+**Status (11 December 2026): implemented; external linking pending.** Delivered:
+
+- Next.js 16.5 App Router with strict TypeScript 6.0 (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), Tailwind CSS 4, shadcn/ui (new-york, `radix-ui`, Lucide), ESLint 9 flat config with zero warnings allowed, Prettier, pnpm 12 with a committed lockfile, Node 24 pinned in `.nvmrc` and `engines`.
+- Shell in `app/` and `components/`: landing page per §8 (product, workflow, sign-in availability message), skip link, landmarks, responsive navigation that collapses to a labelled menu, light/dark/system themes via `data-theme`, branded 404 and error boundary. Phase 0 tokens are imported from `assets/branding/tokens/` and mapped to the shadcn variables; Source Serif 4 and Source Sans 3 load through `next/font`. Favicon, app icons, manifest and Open Graph image are App Router metadata files copied from the masters by `scripts/brand-assets.mjs`, which CI runs in check mode.
+- `lib/env/` validates the environment at server start (`instrumentation.ts`): typed schema, Supabase URL and publishable key set together and required over https in preview/production, `VERBUMART_ENV` must match `VERCEL_ENV`, and secret or service-role keys and secret-looking `NEXT_PUBLIC_` names are rejected. Errors name variables, never values. `.env.example` documents the contract.
+- `GET /api/v1/health/live` and `GET /api/v1/health/ready` (`lib/health/`): readiness calls the `public.readiness_probe()` RPC through the Data API with the publishable key and a 2 s timeout, returns only status codes, `no-store` and a request ID, and 503 on any failure. Baseline security headers on all routes.
+- `supabase/config.jsonc`, migration `20261211000000_readiness_probe.sql` and an empty seed. `vercel.json` with frozen-lockfile install and a provisional region.
+- `.github/workflows/ci.yml`: least-privilege permissions, actions pinned to full commits, Node major check, brand check, format, lint, typecheck, unit tests, build, Playwright smoke at desktop and 375 px with axe WCAG 2.2 AA checks in both themes and a failed-database readiness test, plus a database job that runs `supabase start`, `supabase db reset` and asserts readiness 200 against the reset database.
+
+**Validation (local, Windows, Node 24.22, 11 Dec 2026).** `pnpm brand:check`, `format:check`, `lint`, `typecheck` and `build` pass. Vitest: 41 tests pass (environment rules, readiness timeout/unreachable/HTTP error/not configured, route status codes and no detail leakage, brand asset parity). Playwright: 21 tests pass and 3 API checks run only in the desktop project, with zero axe violations in light and dark. Screens were reviewed at 1440 px and 375 px in both themes. Docker is not installed locally, so `supabase db reset` and readiness 200 are verified only by the CI database job. The CI result for the Phase 1 commit is recorded in the commit history and the next plan update.
+
+**Decisions introduced.**
+
+- TypeScript is pinned to 6.0.x because `typescript-eslint` (used by `eslint-config-next`) supports `<6.1`. ESLint stays on 9 until the React, import and jsx-a11y plugins declare ESLint 10 support.
+- Supabase CLI 3.x writes `supabase/config.jsonc`. It replaces the `supabase/config.toml` path named below. `auto_expose_new_tables` is `false`, so every Data API grant is explicit in a migration.
+- Readiness uses a dedicated no-data RPC instead of a privileged key, so Phase 1 runs with all server secrets absent.
+- Supabase variables are optional in `local` and `test` so the shell boots without Docker. They become mandatory where users are served (`preview`, `production`).
+- Server code parses the whole `process.env` object, so runtime values win over build-time inlining of `NEXT_PUBLIC_` names.
+- A Content-Security-Policy and the §8 per-IP rate limits on health endpoints are deferred: CSP to Phase 10 once Supabase and Storage origins exist, rate limits to Vercel Firewall rules or a shared store, because in-memory counters do not hold across serverless instances.
+
+**Outstanding before formal exit (external access needed).** `vercel link` with separate preview and production env mappings, `supabase link` to staging and production projects, a staging smoke of both health endpoints with production secrets absent, and confirmation that the Vercel function region (`sin1` provisionally, chosen for the Asia/Manila pilot) matches the Supabase project region. The Phase 0 trademark search remains open and does not block engineering. **Next phase:** Phase 2, authentication and workspaces.
 
 **Objective and prerequisites.** Establish an accessible shell and reproducible local/staging baseline using the Phase 0 assets and verified account access.
 
