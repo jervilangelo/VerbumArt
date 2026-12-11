@@ -4,6 +4,11 @@
 -- Same principles as earlier phases: deny by default, member SELECT under RLS, writes only through
 -- definer RPCs. License evidence is append-only; matches are immutable records of a ranking run.
 
+-- Forward fix for the Phase 3 migration: these validators raise errors through the volatile
+-- private.api_error(), so they must not be declared IMMUTABLE (the planner could fold or skip them).
+alter function private.validate_topics(jsonb) volatile;
+alter function private.validate_permissions(jsonb) volatile;
+
 create table public.artwork_providers (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces (id) on delete cascade,
@@ -190,7 +195,7 @@ begin
   values (p_workspace_id, p_adapter, coalesce(p_enabled, false))
   on conflict (workspace_id, adapter) do update set enabled = excluded.enabled, version = public.artwork_providers.version + 1
   returning * into v_provider;
-  perform private.audit(p_workspace_id, 'artwork_provider.updated', 'info',
+  perform private.audit(p_workspace_id, 'artwork.provider_updated', 'info',
     jsonb_build_object('adapter', p_adapter, 'enabled', v_provider.enabled));
   return v_provider;
 end;
