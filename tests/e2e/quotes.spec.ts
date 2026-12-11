@@ -86,10 +86,7 @@ test("a duplicate shows hints and a paraphrase cannot be passed off as exact", a
   await expect(page.getByTestId("duplicate-hints")).toContainText("Same wording");
 
   await addQuote(page, "Keep your little lamp lit and it will outlive any bonfire.");
-  await page
-    .getByTestId("quote-list")
-    .getByRole("link", { name: /Keep your little lamp/ })
-    .click();
+  await page.getByTestId("quote-list").locator("a", { hasText: "Keep your little lamp" }).click();
   const verify = page.getByTestId("verify-form");
   await verify.getByLabel("Passage in the edition").fill(LAMP);
   await verify.getByLabel("Edition checked").fill("The Lamp and the Road (first edition)");
@@ -105,11 +102,7 @@ test("a duplicate shows hints and a paraphrase cannot be passed off as exact", a
 test("revising keeps the earlier revision's evidence and retires it from selection", async ({ page }) => {
   await signIn(page);
   await page.goto(`/w/${slug}/quotes?filter=eligible`);
-  await page
-    .getByTestId("quote-list")
-    .getByRole("link", { name: /A small lamp/ })
-    .first()
-    .click();
+  await page.getByTestId("quote-list").locator("a", { hasText: "A small lamp" }).first().click();
   const originalUrl = page.url();
 
   await page.getByText("Edit as a new revision").click();
@@ -129,10 +122,7 @@ test("revising keeps the earlier revision's evidence and retires it from selecti
 test("retiring removes a quotation from the current list", async ({ page }) => {
   await signIn(page);
   await page.goto(`/w/${slug}/quotes`);
-  await page
-    .getByTestId("quote-list")
-    .getByRole("link", { name: /Keep your little lamp/ })
-    .click();
+  await page.getByTestId("quote-list").locator("a", { hasText: "Keep your little lamp" }).click();
   await page.getByRole("button", { name: "Retire quotation" }).click();
   await page.getByLabel("Reason for retiring").fill("Paraphrase, not usable.");
   await page.getByRole("button", { name: "Retire", exact: true }).click();
