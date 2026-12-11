@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import {
+  ActionForm,
   Field,
   FormStatus,
   IDLE,
@@ -150,7 +151,13 @@ export function AddQuoteForm({ scope, sources }: { scope: Scope; sources: { id: 
   const dupes = created ? created.duplicates.exact.length + created.duplicates.near.length : 0;
 
   return (
-    <form action={action} className="grid gap-5" noValidate data-testid="add-quote-form" key={created?.id}>
+    <ActionForm
+      action={action}
+      className="grid gap-5"
+      noValidate
+      data-testid="add-quote-form"
+      key={created?.id}
+    >
       <ScopeFields scope={scope} />
       <FormStatus state={state} />
       {created && dupes > 0 ? (
@@ -197,7 +204,7 @@ export function AddQuoteForm({ scope, sources }: { scope: Scope; sources: { id: 
       <div>
         <SubmitButton pending={pending}>Add quotation</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -212,7 +219,7 @@ export function ReviseQuoteForm({
 }) {
   const [state, action, pending] = useActionState<ClientActionState, FormData>(reviseQuoteAction, IDLE);
   return (
-    <form action={action} className="grid gap-5" noValidate data-testid="revise-quote-form">
+    <ActionForm action={action} className="grid gap-5" noValidate data-testid="revise-quote-form">
       <ScopeFields scope={scope} />
       <input type="hidden" name="quoteId" value={quoteId} />
       <FormStatus state={state} />
@@ -223,7 +230,7 @@ export function ReviseQuoteForm({
       <div>
         <SubmitButton pending={pending}>Save as new revision</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -238,7 +245,7 @@ export function RetireQuoteForm({ scope, quoteId }: { scope: Scope; quoteId: str
     );
   }
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <ActionForm action={action} className="grid gap-4" noValidate>
       <ScopeFields scope={scope} />
       <input type="hidden" name="quoteId" value={quoteId} />
       <FormStatus state={state} />
@@ -257,7 +264,7 @@ export function RetireQuoteForm({ scope, quoteId }: { scope: Scope; quoteId: str
           Cancel
         </Button>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -290,7 +297,7 @@ export function VerifyQuoteForm({
       : null;
 
   return (
-    <form
+    <ActionForm
       action={action}
       className="grid gap-5"
       noValidate
@@ -381,6 +388,6 @@ export function VerifyQuoteForm({
       <div>
         <SubmitButton pending={pending}>Record verification</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

@@ -148,6 +148,9 @@ test("sources refuse automated access without recorded permission", async ({ pag
   await form.getByRole("button", { name: "Add source" }).click();
   await expect(form.getByText("Automated access needs recorded permission from the source.")).toBeVisible();
 
+  // What was typed survives the validation error.
+  await expect(form.getByLabel("Name")).toHaveValue("Example feed");
+  await expect(form.getByLabel("Access mode")).toHaveValue("feed");
   await form.getByLabel("Automated access").selectOption("granted");
   await form.getByLabel("Permission evidence (URL)").fill("https://feed.example.org/terms");
   await form.getByRole("button", { name: "Add source" }).click();

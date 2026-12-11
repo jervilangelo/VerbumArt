@@ -69,7 +69,8 @@ export default async function SourcesPage(props: PageProps<"/w/[slug]/settings/s
             <p className="mt-1 mb-6 text-support text-muted-foreground">
               Record the permission evidence before choosing an automated mode.
             </p>
-            <CreateSourceForm scope={scope} />
+            {/* Remounts (clearing its fields) once the new source appears. */}
+            <CreateSourceForm key={sources.length} scope={scope} />
           </div>
         </section>
       ) : null}

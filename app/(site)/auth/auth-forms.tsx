@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 import {
+  ActionForm,
   Field,
   FormStatus,
   IDLE,
@@ -25,7 +26,7 @@ function modeHref(mode: AuthMode, next: string) {
 export function SignInForm({ next, reauth = false }: { next: string; reauth?: boolean }) {
   const [state, action, pending] = useActionState<ClientActionState, FormData>(signInAction, IDLE);
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <ActionForm action={action} className="grid gap-5" noValidate>
       <input type="hidden" name="next" value={next} />
       <FormStatus state={state} />
       <Field
@@ -54,7 +55,7 @@ export function SignInForm({ next, reauth = false }: { next: string; reauth?: bo
           </Link>
         </p>
       )}
-    </form>
+    </ActionForm>
   );
 }
 
@@ -62,7 +63,7 @@ export function SignUpForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<ClientActionState, FormData>(signUpAction, IDLE);
   if (state.status === "success") return <FormStatus state={state} />;
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <ActionForm action={action} className="grid gap-5" noValidate>
       <input type="hidden" name="next" value={next} />
       <FormStatus state={state} />
       <Field
@@ -94,14 +95,14 @@ export function SignUpForm({ next }: { next: string }) {
       <SubmitButton pending={pending} pendingLabel="Creating account…" size="lg">
         Create account
       </SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 
 export function ResetForm() {
   const [state, action, pending] = useActionState<ClientActionState, FormData>(requestResetAction, IDLE);
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <ActionForm action={action} className="grid gap-5" noValidate>
       <FormStatus state={state} />
       <Field
         label="Email"
@@ -114,14 +115,14 @@ export function ResetForm() {
       <SubmitButton pending={pending} pendingLabel="Sending…" size="lg">
         Send reset link
       </SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 
 export function UpdatePasswordForm() {
   const [state, action, pending] = useActionState<ClientActionState, FormData>(updatePasswordAction, IDLE);
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <ActionForm action={action} className="grid gap-5" noValidate>
       <FormStatus state={state} />
       <Field
         label="New password"
@@ -144,7 +145,7 @@ export function UpdatePasswordForm() {
       <SubmitButton pending={pending} size="lg">
         Save password
       </SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 

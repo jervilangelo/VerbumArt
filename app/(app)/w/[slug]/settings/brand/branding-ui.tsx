@@ -4,6 +4,7 @@ import { ImageUp } from "lucide-react";
 import { useActionState, useId, useState } from "react";
 
 import {
+  ActionForm,
   Field,
   FormStatus,
   IDLE,
@@ -225,7 +226,7 @@ export function BrandingForm({ scope, base }: { scope: Scope; base: RevisionItem
   const [logoUploadId, setLogoUploadId] = useState<string | null>(base?.logoUploadId ?? null);
 
   return (
-    <form action={action} className="grid gap-6" noValidate data-testid="branding-form">
+    <ActionForm action={action} className="grid gap-6" noValidate data-testid="branding-form">
       <input type="hidden" name="workspaceId" value={scope.workspaceId} />
       <input type="hidden" name="slug" value={scope.slug} />
       <input type="hidden" name="logoUploadId" value={logoUploadId ?? ""} />
@@ -343,7 +344,7 @@ export function BrandingForm({ scope, base }: { scope: Scope; base: RevisionItem
       <div>
         <SubmitButton pending={pending}>Save as new revision</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -373,7 +374,7 @@ export function RevisionRow({
         {active ? (
           <Badge variant="verified">Active</Badge>
         ) : canActivate ? (
-          <form action={action}>
+          <ActionForm action={action}>
             <input type="hidden" name="workspaceId" value={scope.workspaceId} />
             <input type="hidden" name="slug" value={scope.slug} />
             <input type="hidden" name="brandingId" value={revision.id} />
@@ -381,7 +382,7 @@ export function RevisionRow({
             <SubmitButton pending={pending} size="sm" variant="outline" pendingLabel="Activating…">
               Make active
             </SubmitButton>
-          </form>
+          </ActionForm>
         ) : null}
       </div>
       <Swatches palette={revision.palette} />

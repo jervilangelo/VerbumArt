@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 
 import {
+  ActionForm,
   Field,
   FormStatus,
   IDLE,
@@ -37,7 +38,7 @@ export function CreateWorkspaceForm({
   const [slugTouched, setSlugTouched] = useState(false);
 
   return (
-    <form action={action} className="grid gap-5" noValidate data-testid="create-workspace-form">
+    <ActionForm action={action} className="grid gap-5" noValidate data-testid="create-workspace-form">
       <FormStatus state={state} />
       <Field
         label="Workspace name"
@@ -87,6 +88,6 @@ export function CreateWorkspaceForm({
           Create workspace
         </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

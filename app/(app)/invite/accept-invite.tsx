@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useSyncExternalStore } from "react";
 
-import { FormStatus, IDLE, SubmitButton, type ClientActionState } from "@/components/forms";
+import { ActionForm, FormStatus, IDLE, SubmitButton, type ClientActionState } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 
 import { acceptInviteAction } from "../workspaces/actions";
@@ -58,7 +58,7 @@ export function AcceptInvite({ signedIn, email }: { signedIn: boolean; email: st
   }
 
   return (
-    <form action={action} className="grid gap-5">
+    <ActionForm action={action} className="grid gap-5">
       <input type="hidden" name="token" value={token} />
       <FormStatus state={state} />
       <p className="text-muted-foreground">
@@ -70,6 +70,6 @@ export function AcceptInvite({ signedIn, email }: { signedIn: boolean; email: st
           Accept invitation
         </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

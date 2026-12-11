@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import {
+  ActionForm,
   Field,
   FormStatus,
   IDLE,
@@ -123,7 +124,7 @@ function SourceFields({
 export function CreateSourceForm({ scope }: { scope: Scope }) {
   const [state, action, pending] = useActionState<ClientActionState, FormData>(createSourceAction, IDLE);
   return (
-    <form action={action} className="grid gap-5" noValidate data-testid="create-source-form">
+    <ActionForm action={action} className="grid gap-5" noValidate data-testid="create-source-form">
       <input type="hidden" name="workspaceId" value={scope.workspaceId} />
       <input type="hidden" name="slug" value={scope.slug} />
       <FormStatus state={state} />
@@ -131,14 +132,14 @@ export function CreateSourceForm({ scope }: { scope: Scope }) {
       <div>
         <SubmitButton pending={pending}>Add source</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
 export function EditSourceForm({ scope, source }: { scope: Scope; source: SourceItem }) {
   const [state, action, pending] = useActionState<ClientActionState, FormData>(updateSourceAction, IDLE);
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <ActionForm action={action} className="grid gap-5" noValidate>
       <input type="hidden" name="workspaceId" value={scope.workspaceId} />
       <input type="hidden" name="slug" value={scope.slug} />
       <input type="hidden" name="sourceId" value={source.id} />
@@ -159,6 +160,6 @@ export function EditSourceForm({ scope, source }: { scope: Scope; source: Source
           Save source
         </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

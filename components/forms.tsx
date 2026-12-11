@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, CheckCircle2 } from "lucide-react";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { startTransition, useId, type ComponentProps, type FormEvent, type ReactNode } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -117,4 +117,23 @@ export function SubmitButton({
       {pending ? (pendingLabel ?? "Saving…") : children}
     </Button>
   );
+}
+
+/**
+ * A form bound to a useActionState action. React 19 resets uncontrolled fields after a form
+ * action completes, even when it returns validation errors, so people would lose what they typed.
+ * With JavaScript the submission goes through onSubmit (no reset); without it, the native action
+ * still posts to the server action (progressive enhancement).
+ */
+export function ActionForm({
+  action,
+  ...props
+}: { action: (formData: FormData) => void } & Omit<ComponentProps<"form">, "action" | "onSubmit">) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const formData = new FormData(event.currentTarget, submitter instanceof HTMLElement ? submitter : null);
+    startTransition(() => action(formData));
+  }
+  return <form action={action} onSubmit={onSubmit} {...props} />;
 }

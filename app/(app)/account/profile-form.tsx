@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import {
+  ActionForm,
   Field,
   FormStatus,
   IDLE,
@@ -36,7 +37,7 @@ export function ProfileForm({
     ? LOCALES
     : [{ value: locale, label: locale }, ...LOCALES];
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <ActionForm action={action} className="grid gap-5" noValidate>
       <input type="hidden" name="version" value={version} />
       <FormStatus state={state} />
       <Field
@@ -60,6 +61,6 @@ export function ProfileForm({
       <div>
         <SubmitButton pending={pending}>Save profile</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

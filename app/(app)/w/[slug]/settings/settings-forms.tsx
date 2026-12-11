@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import {
+  ActionForm,
   Field,
   FormStatus,
   IDLE,
@@ -37,7 +38,7 @@ export function GeneralSettingsForm({
 }) {
   const [state, action, pending] = useActionState<ClientActionState, FormData>(updateWorkspaceAction, IDLE);
   return (
-    <form action={action} className="grid max-w-xl gap-5" noValidate>
+    <ActionForm action={action} className="grid max-w-xl gap-5" noValidate>
       <input type="hidden" name="workspaceId" value={scope.workspaceId} />
       <input type="hidden" name="slug" value={scope.slug} />
       <input type="hidden" name="version" value={version} />
@@ -77,7 +78,7 @@ export function GeneralSettingsForm({
           Only admins and owners can change these settings.
         </p>
       )}
-    </form>
+    </ActionForm>
   );
 }
 
@@ -87,7 +88,7 @@ export function DeleteWorkspaceForm({ scope }: { scope: Scope }) {
   const needsReauth = state.status === "error" && state.code === "reauthentication_required";
 
   return (
-    <form action={action} className="grid max-w-xl gap-5" noValidate>
+    <ActionForm action={action} className="grid max-w-xl gap-5" noValidate>
       <input type="hidden" name="workspaceId" value={scope.workspaceId} />
       <input type="hidden" name="slug" value={scope.slug} />
       <FormStatus state={state} />
@@ -120,6 +121,6 @@ export function DeleteWorkspaceForm({ scope }: { scope: Scope }) {
           Delete workspace
         </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

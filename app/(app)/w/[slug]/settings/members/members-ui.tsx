@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { useActionState, useState } from "react";
 
 import {
+  ActionForm,
   Field,
   FormStatus,
   IDLE,
@@ -96,7 +97,7 @@ export function MemberRow({
       </div>
 
       {manageable ? (
-        <form action={update} className="flex flex-wrap items-end gap-3">
+        <ActionForm action={update} className="flex flex-wrap items-end gap-3">
           <ScopeFields scope={scope} />
           <input type="hidden" name="memberId" value={member.id} />
           <input type="hidden" name="version" value={member.version} />
@@ -129,11 +130,11 @@ export function MemberRow({
           <SubmitButton pending={updating} size="sm" variant="outline">
             Save
           </SubmitButton>
-        </form>
+        </ActionForm>
       ) : null}
 
       {manageable || member.isSelf ? (
-        <form action={remove} className="flex items-center gap-2">
+        <ActionForm action={remove} className="flex items-center gap-2">
           <ScopeFields scope={scope} />
           <input type="hidden" name="memberId" value={member.id} />
           {confirming ? (
@@ -156,7 +157,7 @@ export function MemberRow({
               {member.isSelf ? "Leave workspace" : "Remove"}
             </Button>
           )}
-        </form>
+        </ActionForm>
       ) : null}
       <FormStatus state={status} />
     </li>
@@ -205,7 +206,7 @@ export function InviteForm({ scope, actorRole }: { scope: Scope; actorRole: Role
 
   return (
     <div className="grid gap-5">
-      <form action={action} className="grid gap-5" noValidate data-testid="invite-form">
+      <ActionForm action={action} className="grid gap-5" noValidate data-testid="invite-form">
         <ScopeFields scope={scope} />
         <FormStatus state={state} />
         <Field
@@ -251,7 +252,7 @@ export function InviteForm({ scope, actorRole }: { scope: Scope; actorRole: Role
             Create invitation
           </SubmitButton>
         </div>
-      </form>
+      </ActionForm>
       {url ? <CopyLink url={url} /> : null}
     </div>
   );
@@ -298,13 +299,13 @@ export function InviteRow({
           {invite.status[0]?.toUpperCase() + invite.status.slice(1)}
         </Badge>
         {canRevoke && invite.status === "pending" ? (
-          <form action={action}>
+          <ActionForm action={action}>
             <ScopeFields scope={scope} />
             <input type="hidden" name="inviteId" value={invite.id} />
             <SubmitButton pending={pending} size="sm" variant="ghost" pendingLabel="Revoking…">
               Revoke
             </SubmitButton>
-          </form>
+          </ActionForm>
         ) : null}
       </div>
       <FormStatus state={state} className="basis-full" />
