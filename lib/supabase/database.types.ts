@@ -586,9 +586,12 @@ export type Database = {
       };
       pipeline_runs: {
         Row: {
+          attempt: number;
+          claimed_at: string | null;
           connection_id: string | null;
           created_at: string;
           due_at: string | null;
+          finished_at: string | null;
           id: string;
           kind: string;
           mode: string;
@@ -604,6 +607,9 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          attempt?: number;
+          claimed_at?: string | null;
+          finished_at?: string | null;
           connection_id?: string | null;
           created_at?: string;
           due_at?: string | null;
@@ -621,6 +627,9 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          attempt?: number;
+          claimed_at?: string | null;
+          finished_at?: string | null;
           connection_id?: string | null;
           created_at?: string;
           due_at?: string | null;
@@ -1341,6 +1350,21 @@ export type Database = {
       };
     };
     Functions: {
+      claim_poster_run: { Args: never; Returns: Database["public"]["Tables"]["pipeline_runs"]["Row"][] };
+      finish_poster_run: {
+        Args: { p_run_id: string; p_state: string; p_summary: Json };
+        Returns: Database["public"]["Tables"]["pipeline_runs"]["Row"];
+      };
+      request_poster_render: {
+        Args: {
+          p_focus?: string;
+          p_match_id: string;
+          p_request_key: string;
+          p_template_id: string;
+          p_workspace_id: string;
+        };
+        Returns: Database["public"]["Tables"]["pipeline_runs"]["Row"];
+      };
       accept_invite: {
         Args: { p_token: string };
         Returns: {

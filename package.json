@@ -32,7 +32,8 @@
     "db:lint": "supabase db lint --level warning --fail-on error",
     "db:types": "supabase gen types typescript --schema public > lib/supabase/database.types.ts && prettier --write lib/supabase/database.types.ts",
     "test:render": "vitest run --config vitest.render.config.ts",
-    "render:poster": "node workers/render-poster.ts"
+    "render:poster": "node workers/render-poster.ts",
+    "worker:posters": "node workers/drain-posters.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

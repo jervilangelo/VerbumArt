@@ -84,3 +84,10 @@ export async function signOutAction(): Promise<void> {
   await supabase.auth.signOut({ scope: "local" });
   redirect("/");
 }
+
+/** Ends every session of this account on all devices (§8 Account: sessions). */
+export async function signOutEverywhereAction(): Promise<void> {
+  const supabase = await createSupabaseServerClient();
+  await supabase.auth.signOut({ scope: "global" });
+  redirect("/auth");
+}

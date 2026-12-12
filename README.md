@@ -13,7 +13,7 @@ VerbumArt is an open-source project for turning verified quotations into artwork
 
 ## Project status
 
-VerbumArt is in early development. Phase 0 (brand identity) and Phase 1 (application foundation) Phase 2 (accounts and workspaces) and Phase 3 (quotation research and verification) are complete. The app is deployed at [verbumart.vercel.app](https://verbumart.vercel.app). See the [master plan](MASTER_PLAN.md) for the roadmap and [contributor instructions](AGENTS.md) for working rules.
+VerbumArt is in early development. Phases 0 to 6 (brand identity through the quality engine) are complete and deployed, and Phase 7 (the content management dashboard) is being rolled out. The app is deployed at [verbumart.vercel.app](https://verbumart.vercel.app). See the [master plan](MASTER_PLAN.md) for the roadmap and [contributor instructions](AGENTS.md) for working rules.
 
 **What works today:**
 
@@ -32,10 +32,12 @@ VerbumArt is in early development. Phase 0 (brand identity) and Phase 1 (applica
   - duplicates and artwork reuse at the destination.
 
   Hard failures block approval and no one can override them. Fixable layout problems get at most two automatic re-renders. Soft concerns need an editor's written reason to clear.
+- **Dashboard.** Studio pairs an eligible quotation with rights-cleared artwork, a template and a crop focus, and queues a render. Posters, a preview and editor (quality report, flag resolution, re-render), a publishing queue, a calendar of upcoming slots and a history page complete the workspace. Render status updates live. Publishing stays off until Phase 8, and every publishing view says so. Renders run with the local worker (`pnpm worker:posters`) in development and CI; production rendering waits for the Phase 9 worker broker.
+- **Account.** Sign out on every device and download your profile and memberships as JSON.
 - **REST API.** The same actions are available under `/api/v1`, plus health endpoints.
 - **Isolation.** The database enforces every rule with row-level security, so a workspace's data is invisible to non-members through the app, the API or direct database access.
 
-**Not built yet:** automated quotation discovery and in-app poster rendering (both need the background worker), publishing and scheduling (Phases 7 to 9).
+**Not built yet:** automated quotation discovery, production poster rendering and account deletion (all need the background worker broker), publishing and scheduling (Phases 8 and 9).
 
 ## Brand
 
@@ -88,6 +90,7 @@ The local seed is generated from [`profiles/the-bruised-pilgrim/workspace.yaml`]
 | `pnpm seed:generate` | Rebuild `supabase/seed.sql` from the pilot workspace profile |
 | `pnpm test:render` | Renderer fixtures (needs Playwright Chromium); golden hashes are enforced in CI's pinned image |
 | `pnpm render:poster <job.json> <out-dir>` | Render one poster offline from a job file |
+| `pnpm worker:posters [--max N]` | Drain queued Studio renders against a local Supabase (needs `SUPABASE_SECRET_KEY`; refuses non-local databases) |
 | `pnpm check` | Brand check, format check, lint, typecheck, unit tests and build in one go |
 
 ### Environment variables
@@ -154,7 +157,8 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | 4 | Artwork intelligence | Deployed; calibration under review |
 | 5 | Poster generation engine | Deployed; in-app rendering waits for the worker |
 | 6 | Quality assurance | Done, deployed |
-| 7–9 | Dashboard, Facebook publishing and autonomous scheduling | Planned |
+| 7 | Content management dashboard | Built; rollout in progress |
+| 8–9 | Facebook publishing and autonomous scheduling | Planned |
 | 10–11 | Testing, security, optimization and open-source release | Planned |
 
 The project is designed for contributors to add quotation providers, museum adapters, templates and social destinations. Source access, content rights and platform permissions must be verified before live use. Project licensing and third-party asset terms will be formalized for release. See the [master plan](MASTER_PLAN.md) for implementation contracts, dependencies and acceptance criteria.

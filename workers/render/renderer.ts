@@ -46,6 +46,8 @@ export interface RenderJob {
   image: { bytes: Uint8Array; mime: "image/png" | "image/jpeg" | "image/webp" };
   /** Square crop in source pixels; centred when omitted. */
   crop?: { x: number; y: number; size: number };
+  /** Where to anchor the square crop when no explicit crop is given (§4 crop focal point). */
+  focus?: "center" | "top" | "bottom" | "left" | "right";
   /** Bounded-regeneration adjustments (Phase 6): force the text panel, enlarge the quotation region. */
   adjustments?: { forcePanel?: boolean; expandQuote?: boolean };
 }
@@ -92,6 +94,16 @@ async function imageSize(page: Page, dataUrl: string): Promise<{ width: number; 
     await img.decode();
     return { width: img.naturalWidth, height: img.naturalHeight };
   }, dataUrl);
+}
+
+/** Largest square crop anchored at the requested focus. */
+export function focusCrop(size: { width: number; height: number }, focus: NonNullable<RenderJob["focus"]>) {
+  const side = Math.min(size.width, size.height);
+  const spareX = size.width - side;
+  const spareY = size.height - side;
+  const x = focus === "left" ? 0 : focus === "right" ? spareX : Math.floor(spareX / 2);
+  const y = focus === "top" ? 0 : focus === "bottom" ? spareY : Math.floor(spareY / 2);
+  return { x, y, size: side };
 }
 
 /** Estimated watermark area, so its contrast is guaranteed along with the text (sampled conservatively). */
@@ -154,12 +166,7 @@ export async function renderPoster(browser: Browser, job: RenderJob): Promise<Re
   try {
     const dataUrl = `data:${job.image.mime};base64,${Buffer.from(job.image.bytes).toString("base64")}`;
     const natural = await imageSize(page, dataUrl);
-    const side = Math.min(natural.width, natural.height);
-    const crop = job.crop ?? {
-      x: Math.floor((natural.width - side) / 2),
-      y: Math.floor((natural.height - side) / 2),
-      size: side,
-    };
+    const crop = job.crop ?? focusCrop(natural, job.focus ?? "center");
     if (
       crop.x < 0 ||
       crop.y < 0 ||

@@ -8,7 +8,7 @@ import { FIXTURE_SQUARE_V1, templateSpecSchema } from "@/lib/rendering/template"
 
 import { RenderError, launchRenderer, renderPoster, type RenderJob } from "../../workers/render/renderer";
 
-import { IMAGES, pngSize } from "./images";
+import { IMAGES, pngSize } from "../../workers/lib/synthetic-images";
 
 /**
  * Phase 5 render fixtures (MASTER_PLAN §11): exact 1080 × 1080 PNGs for short and long

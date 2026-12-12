@@ -7,7 +7,7 @@ import { FIXTURE_SQUARE_V1 } from "@/lib/rendering/template";
 import { renderWithGates } from "../../workers/quality/pipeline";
 import { launchRenderer, renderPoster, type RenderJob } from "../../workers/render/renderer";
 
-import { IMAGES } from "./images";
+import { IMAGES } from "../../workers/lib/synthetic-images";
 
 /** Phase 6 gates on real renders, including bounded regeneration through the renderer. */
 

@@ -166,7 +166,7 @@ jobs:
         # Key names vary between CLI versions, so match them by pattern. Only names are logged.
         run: |
           pnpm exec supabase status -o json 2>/dev/null > "$RUNNER_TEMP/supabase-status.json"
-          node scripts/ci-supabase-env.mjs "$RUNNER_TEMP/supabase-status.json" >> "$GITHUB_ENV"
+          node scripts/ci-supabase-env.mjs "$RUNNER_TEMP/supabase-status.json" --worker-key >> "$GITHUB_ENV"
           echo "VERBUMART_ENV=test" >> "$GITHUB_ENV"
 
       - name: Data API isolation tests

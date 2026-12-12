@@ -3,6 +3,9 @@
  * CI helper: reads `supabase status -o json` output and prints the two public variables the app
  * needs, in GITHUB_ENV format. Key names differ between CLI versions, so they are matched by
  * pattern. Logs key names to stderr for diagnosis, never values.
+ *
+ * With `--worker-key`, also prints E2E_WORKER_SECRET_KEY: the ephemeral local stack's secret key,
+ * used only by the browser journey to run the local poster worker. It is never given to the app.
  */
 import { readFileSync } from "node:fs";
 
@@ -48,3 +51,16 @@ if (!url || !key) {
 }
 
 process.stdout.write(`NEXT_PUBLIC_SUPABASE_URL=${url}\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${key}\n`);
+
+if (process.argv.includes("--worker-key")) {
+  if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url)) {
+    console.error("Refusing to export a worker key for a non-local Supabase URL");
+    process.exit(1);
+  }
+  const secret = find(/(^|_)SECRET_KEY$/, /SERVICE_ROLE_KEY$/);
+  if (!secret) {
+    console.error("Could not find the local secret key in supabase status output");
+    process.exit(1);
+  }
+  process.stdout.write(`E2E_WORKER_SECRET_KEY=${secret}\n`);
+}

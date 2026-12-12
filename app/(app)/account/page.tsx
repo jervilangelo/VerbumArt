@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { signOutAction } from "@/app/(site)/auth/actions";
+import { signOutAction, signOutEverywhereAction } from "@/app/(site)/auth/actions";
 import { Button } from "@/components/ui/button";
 import { requirePageUser } from "@/lib/auth/session";
 import { getProfile } from "@/lib/workspaces/service";
@@ -48,8 +48,36 @@ export default async function AccountPage() {
             </Button>
           </form>
         </div>
+        <form action={signOutEverywhereAction} className="mt-6 grid gap-2">
+          <p className="text-support text-muted-foreground">
+            Lost a device or signed in somewhere shared? End every session of this account, including this
+            one.
+          </p>
+          <div>
+            <Button type="submit" variant="outline">
+              Sign out everywhere
+            </Button>
+          </div>
+        </form>
+      </section>
+
+      <section className="mt-6 rounded-md border border-border bg-card p-6" aria-labelledby="data-title">
+        <h2 id="data-title" className="text-section">
+          Your data
+        </h2>
+        <p className="mt-2 text-muted-foreground">
+          Download your profile and workspace memberships as JSON. Workspace content stays with its workspace.
+        </p>
+        <div className="mt-6">
+          <Button asChild variant="outline">
+            <a href="/api/v1/me/export" download>
+              Download my data
+            </a>
+          </Button>
+        </div>
         <p className="mt-6 text-support text-muted-foreground">
-          Session management, data export and account deletion arrive with the workspace dashboard.
+          Account deletion needs the server-side worker broker and is not available yet. Ask a workspace owner
+          to remove you from a workspace in the meantime.
         </p>
       </section>
     </div>

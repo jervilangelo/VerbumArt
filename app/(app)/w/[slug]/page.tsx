@@ -2,7 +2,10 @@ import { CalendarClock, Palette, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PublishingStatus } from "@/components/posters/publishing-status";
+import { RunStatus } from "@/components/posters/run-status";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { workspaceSummary } from "@/lib/posters/dashboard";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS, atLeast, hasPublishCapability } from "@/lib/workspaces/roles";
 import { listBranding, listMembers } from "@/lib/workspaces/service";
 import { loadWorkspacePage } from "@/lib/workspaces/page-data";
@@ -16,9 +19,10 @@ export default async function WorkspaceOverview(props: PageProps<"/w/[slug]">) {
   const { slug } = await props.params;
   const welcome = (await props.searchParams).welcome === "1";
   const { supabase, membership } = await loadWorkspacePage(slug);
-  const [members, revisions] = await Promise.all([
+  const [members, revisions, summary] = await Promise.all([
     listMembers(supabase, membership.id),
     listBranding(supabase, membership.id),
+    workspaceSummary(supabase, membership.id),
   ]);
   const active = revisions.find((r) => r.id === membership.activeBrandingId);
   const base = `/w/${membership.slug}`;
@@ -94,14 +98,50 @@ export default async function WorkspaceOverview(props: PageProps<"/w/[slug]">) {
         </p>
       </section>
 
-      <section aria-labelledby="next-title" className="rounded-md border border-dashed border-border p-6">
-        <h2 id="next-title" className="font-semibold">
-          Coming next
+      <section aria-labelledby="pipeline-title" className="grid gap-4 border-t border-border pt-8">
+        <h2 id="pipeline-title" className="text-section">
+          Pipeline
         </h2>
-        <p className="mt-1 max-w-[62ch] text-muted-foreground">
-          Quotation sources, artwork, the poster studio and the publishing calendar will appear here as the
-          editorial pipeline is built.
-        </p>
+        <PublishingStatus publishing={summary.publishing} />
+        <ul className="grid gap-4 sm:grid-cols-3" data-testid="pipeline-tiles">
+          {[
+            {
+              title: "Next slot",
+              value: summary.nextSlot
+                ? `${new Intl.DateTimeFormat("en-GB", { timeZone: summary.nextSlot.timezone, weekday: "short", day: "numeric", month: "short" }).format(summary.nextSlot.dueAt)} · ${summary.nextSlot.localTime}`
+                : "No schedule",
+              href: `${base}/calendar`,
+            },
+            {
+              title: "Needs review",
+              value: String(summary.needsReview),
+              href: `${base}/posters?status=review`,
+            },
+            { title: "Ready drafts", value: String(summary.readyDrafts), href: `${base}/queue` },
+          ].map((tile) => (
+            <li key={tile.title}>
+              <Link
+                href={tile.href}
+                className="block h-full rounded-md border border-border bg-card p-5 transition-colors hover:border-input"
+              >
+                <p className="text-eyebrow text-muted-foreground">{tile.title}</p>
+                <p className="mt-1 font-serif text-xl leading-7 font-semibold">{tile.value}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <h3 className="font-semibold">Recent renders</h3>
+        <RunStatus
+          workspaceId={membership.id}
+          slug={membership.slug}
+          initial={summary.recentRuns.map(({ id, state, createdAt, posterId, code }) => ({
+            id,
+            state,
+            createdAt,
+            posterId,
+            code,
+          }))}
+        />
       </section>
     </div>
   );

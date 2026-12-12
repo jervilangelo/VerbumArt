@@ -749,6 +749,38 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 7 — Content management dashboard
 
+**Status (12 December 2026): implemented on branch `phase-7-dashboard`; rollout pending.** In-app renders run with the local worker (`pnpm worker:posters`) in local and CI environments only; production execution waits for the Phase 9 worker broker. Delivered:
+
+- **Pages** (all under `/w/:slug`, server-rendered from the same services as the REST handlers):
+  - **Overview** adds the next slot, posters needing review, ready drafts and recent renders.
+  - **Studio** is a three-step form: an eligible quotation, one of its passing rights-eligible matches (with thumbnail, credit and score), then template and crop focus. It queues a render and opens the posters page.
+  - **Posters** lists revisions with a status filter (ready, needs review, blocked) and cursor pagination, above the render status list.
+  - **Preview/editor** shows the five-minute signed preview, the latest quality check (blocking failures, soft flags with inline evidence forms), crop, adjustments and renderer, and re-renders with another crop focus as a new revision.
+  - **Queue** lists quality-passed revisions at their exact revision. Publishers see a disabled Approve button until Phase 8 connects a Page.
+  - **Calendar** lists the next 14 slots from `policy.publishing.schedules` in each schedule's zone (DST-aware, `lib/calendar/slots.ts`).
+  - **History** has its first-post empty state until Phase 8 receipts exist.
+  - **Account** adds sign-out on every device and a JSON export of the profile and memberships.
+  - **Fixture publishing status.** Every publishing view shows "Publishing off" and that no account is connected.
+- **States.** A workspace `loading.tsx` skeleton (reduced motion respected), a focused `error.tsx` with retry and reference, an empty state with a first action on every list, and inline form errors.
+- **Navigation.** Tabs on wide screens collapse to a labelled disclosure below 768 px; settings have their own sub-navigation.
+- **Run status.** `components/posters/run-status.tsx` polls `GET W/jobs` with backoff (2 s growing to 15 s, 30 s on errors), pauses in hidden tabs, resumes on focus, announces finished runs politely and refreshes server data.
+- **Schema** (`20261217000000_poster_runs.sql`):
+  - `request_poster_render` (editor) checks the match passed with eligible rights, that the quotation is still eligible **with the same verification** (a re-verified quotation invalidates older matches: stale approvals are refused with `quote_not_eligible`), an enabled template, and at most 10 pending renders per workspace. It snapshots match, template, branding, verification and focus. The same request key and body return the same run; a different body is `409 idempotency_conflict`.
+  - `claim_poster_run` and `finish_poster_run` are worker-only. Claims use `FOR UPDATE SKIP LOCKED`; a run whose worker vanished is reclaimed after 15 minutes, up to three attempts.
+- **Worker.** `workers/posters/process.ts` loads the snapshot, fetches the artwork from allowlisted museum hosts (20 MB cap, signature check; synthetic images in `test`), renders with the quality gates, uploads to the private bucket, registers the poster and records the check. `workers/drain-posters.ts` refuses non-local URLs and environments other than `local` and `test`.
+- **API.** `GET/POST W/posters` (202 job receipt), `GET W/jobs`, `GET W/jobs/{id}`, `GET /me/export`.
+
+**Validation (local).** Format, lint, typecheck and build pass. Unit: 229 tests, including slots across DST and gaps, crop focus, attribution and request validation. Fixture-mode browser tests pass (21). New pgTAP suite `08_poster_runs` (role and tenancy, validation, idempotency, stale verification, worker protocol, reclaim, pending budget, privileges) and the database journey `tests/e2e/dashboard.spec.ts` (empty states, approve → find artwork → Studio by keyboard → worker render → announced completion → flag resolution → publisher queue → viewer controls and API denial → 375 px navigation) run in CI.
+
+**Decisions introduced.**
+
+- **Minimal render queue now, broker later.** `pipeline_runs` gains `claimed_at`, `finished_at` and `attempt`; Phase 9 swaps the claim/finish RPCs for leased background jobs behind the worker broker without changing the request contract.
+- **Account deletion deferred to Phase 9.** Deleting an Auth user needs the server-side broker; the account page says so.
+- **Schedules read from policy.** Schedule editing arrives with publishing connections in Phase 8.
+
+**Outstanding.** CI on the branch, staging and production rollout; production rendering (Phase 9 broker).
+
+
 **Objective and prerequisites.** Give editors a full workspace workflow after Phases 2–6.
 
 **Scope, tasks and files.** Build `app/(workspace)/`, route handlers and reusable library/detail/form components. Implement §8 overview, libraries, studio, preview/editor, calendar, queue, history, account and workspace settings with fixture publishing status.
