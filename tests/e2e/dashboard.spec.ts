@@ -138,6 +138,8 @@ test("the worker renders the poster and the page announces it", async ({ page })
 
   const log = await drainWorker();
   expect(log).toContain("Processed 1 run(s).");
+  // A failed run prints "<id>: failed <code> <message>"; surface it instead of a missing poster.
+  expect(log).not.toMatch(/: failed /);
 
   // The poller notices completion without a reload.
   await expect(page.getByTestId("run-row").first()).not.toHaveAttribute("data-state", /queued|running/, {

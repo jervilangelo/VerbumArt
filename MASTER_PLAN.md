@@ -767,6 +767,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 - **Schema** (`20261217000000_poster_runs.sql`):
   - `request_poster_render` (editor) checks the match passed with eligible rights, that the quotation is still eligible **with the same verification** (a re-verified quotation invalidates older matches: stale approvals are refused with `quote_not_eligible`), an enabled template, and at most 10 pending renders per workspace. It snapshots match, template, branding, verification and focus. The same request key and body return the same run; a different body is `409 idempotency_conflict`.
   - `claim_poster_run` and `finish_poster_run` are worker-only. Claims use `FOR UPDATE SKIP LOCKED`; a run whose worker vanished is reclaimed after 15 minutes, up to three attempts.
+- **Forward fix** (`20261217000100_worker_overview_grant.sql`): the worker reads the security-invoker `quotation_overview`, so it also needs SELECT on `quotation_sources`; pgTAP now checks every relation the worker reads.
 - **Worker.** `workers/posters/process.ts` loads the snapshot, fetches the artwork from allowlisted museum hosts (20 MB cap, signature check; synthetic images in `test`), renders with the quality gates, uploads to the private bucket, registers the poster and records the check. `workers/drain-posters.ts` refuses non-local URLs and environments other than `local` and `test`.
 - **API.** `GET/POST W/posters` (202 job receipt), `GET W/jobs`, `GET W/jobs/{id}`, `GET /me/export`.
 

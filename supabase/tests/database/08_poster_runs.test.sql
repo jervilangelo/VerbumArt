@@ -104,6 +104,10 @@ reset role;
 
 -- Worker protocol ---------------------------------------------------------------------------------------
 select pg_temp.as_worker();
+-- Every relation the worker reads (workers/posters/process.ts), including the view's joined tables.
+select lives_ok($$ select eligible, normalized_hash, claimed_author from public.quotation_overview limit 1 $$, 'the worker reads the quotation overview');
+select lives_ok($$ select 1 from public.artwork_matches, public.artworks, public.artwork_licenses, public.quotation_verifications,
+  public.poster_templates, public.branding_configs, public.workspaces limit 1 $$, 'the worker reads its other inputs');
 select is((select id from public.claim_poster_run()), pg_temp.id('run1'), 'the worker claims the queued run');
 select is((select state || ':' || attempt from public.pipeline_runs where id = pg_temp.id('run1')), 'running:1', 'a claimed run is running, attempt 1');
 select is((select count(*)::int from public.claim_poster_run()), 0, 'a running run is not claimed twice');
