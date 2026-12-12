@@ -3,81 +3,6 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      poster_flag_resolutions: {
-        Row: {
-          check_id: string;
-          created_at: string;
-          evidence: string;
-          flag: string;
-          id: string;
-          resolved_by: string | null;
-          workspace_id: string;
-        };
-        Insert: {
-          check_id?: string;
-          created_at?: string;
-          evidence?: string;
-          flag?: string;
-          id?: string;
-          resolved_by?: string | null;
-          workspace_id?: string;
-        };
-        Update: {
-          check_id?: string;
-          created_at?: string;
-          evidence?: string;
-          flag?: string;
-          id?: string;
-          resolved_by?: string | null;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
-      poster_quality_checks: {
-        Row: {
-          attempt: number;
-          checker_version: string;
-          created_at: string;
-          hard_failures: Json;
-          id: string;
-          metrics: Json;
-          poster_id: string;
-          results: Json;
-          seq: number;
-          soft_flags: Json;
-          verdict: string;
-          workspace_id: string;
-        };
-        Insert: {
-          attempt?: number;
-          checker_version?: string;
-          created_at?: string;
-          hard_failures?: Json;
-          id?: string;
-          metrics?: Json;
-          poster_id?: string;
-          results?: Json;
-          seq?: number;
-          soft_flags?: Json;
-          verdict?: string;
-          workspace_id?: string;
-        };
-        Update: {
-          attempt?: number;
-          checker_version?: string;
-          created_at?: string;
-          hard_failures?: Json;
-          id?: string;
-          metrics?: Json;
-          poster_id?: string;
-          results?: Json;
-          seq?: number;
-          soft_flags?: Json;
-          verdict?: string;
-          workspace_id?: string;
-        };
-        Relationships: [];
-      };
       artwork_licenses: {
         Row: {
           artwork_id: string;
@@ -729,6 +654,120 @@ export type Database = {
           },
         ];
       };
+      poster_flag_resolutions: {
+        Row: {
+          check_id: string;
+          created_at: string;
+          evidence: string;
+          flag: string;
+          id: string;
+          resolved_by: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          check_id: string;
+          created_at?: string;
+          evidence: string;
+          flag: string;
+          id?: string;
+          resolved_by?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          check_id?: string;
+          created_at?: string;
+          evidence?: string;
+          flag?: string;
+          id?: string;
+          resolved_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "poster_flag_resolutions_resolved_by_fkey";
+            columns: ["resolved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poster_flag_resolutions_workspace_id_check_id_fkey";
+            columns: ["workspace_id", "check_id"];
+            isOneToOne: false;
+            referencedRelation: "poster_quality_checks";
+            referencedColumns: ["workspace_id", "id"];
+          },
+          {
+            foreignKeyName: "poster_flag_resolutions_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      poster_quality_checks: {
+        Row: {
+          attempt: number;
+          checker_version: string;
+          created_at: string;
+          hard_failures: NonNullable<Json>;
+          id: string;
+          metrics: NonNullable<Json>;
+          poster_id: string;
+          results: NonNullable<Json>;
+          seq: number;
+          soft_flags: NonNullable<Json>;
+          verdict: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt: number;
+          checker_version: string;
+          created_at?: string;
+          hard_failures: NonNullable<Json>;
+          id?: string;
+          metrics: NonNullable<Json>;
+          poster_id: string;
+          results: NonNullable<Json>;
+          seq?: never;
+          soft_flags: NonNullable<Json>;
+          verdict: string;
+          workspace_id: string;
+        };
+        Update: {
+          attempt?: number;
+          checker_version?: string;
+          created_at?: string;
+          hard_failures?: NonNullable<Json>;
+          id?: string;
+          metrics?: NonNullable<Json>;
+          poster_id?: string;
+          results?: NonNullable<Json>;
+          seq?: never;
+          soft_flags?: NonNullable<Json>;
+          verdict?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "poster_quality_checks_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "poster_quality_checks_workspace_id_poster_id_fkey";
+            columns: ["workspace_id", "poster_id"];
+            isOneToOne: false;
+            referencedRelation: "generated_posters";
+            referencedColumns: ["workspace_id", "id"];
+          },
+        ];
+      };
       poster_templates: {
         Row: {
           created_at: string;
@@ -1302,14 +1341,6 @@ export type Database = {
       };
     };
     Functions: {
-      record_quality_check: {
-        Args: { p_attempt: number; p_poster_id: string; p_report: Json; p_workspace_id: string };
-        Returns: Database["public"]["Tables"]["poster_quality_checks"]["Row"];
-      };
-      resolve_quality_flag: {
-        Args: { p_evidence: string; p_flag: string; p_poster_id: string };
-        Returns: Database["public"]["Tables"]["generated_posters"]["Row"];
-      };
       accept_invite: {
         Args: { p_token: string };
         Returns: {
@@ -1533,6 +1564,29 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      record_quality_check: {
+        Args: { p_attempt: number; p_poster_id: string; p_report: Json; p_workspace_id: string };
+        Returns: {
+          attempt: number;
+          checker_version: string;
+          created_at: string;
+          hard_failures: NonNullable<Json>;
+          id: string;
+          metrics: NonNullable<Json>;
+          poster_id: string;
+          results: NonNullable<Json>;
+          seq: number;
+          soft_flags: NonNullable<Json>;
+          verdict: string;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "poster_quality_checks";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       record_quote_verification: {
         Args: {
           p_citation: Json;
@@ -1634,6 +1688,33 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "asset_uploads";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      resolve_quality_flag: {
+        Args: { p_evidence: string; p_flag: string; p_poster_id: string };
+        Returns: {
+          asset_path: string;
+          branding_id: string;
+          created_at: string;
+          height: number;
+          id: string;
+          manifest: NonNullable<Json>;
+          match_id: string;
+          qc_metrics: NonNullable<Json>;
+          qc_status: string;
+          render_key: string;
+          renderer_version: string;
+          run_id: string;
+          sha256: string;
+          template_id: string;
+          width: number;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "generated_posters";
           isOneToOne: true;
           isSetofReturn: false;
         };
