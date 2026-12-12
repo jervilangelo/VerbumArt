@@ -21,8 +21,10 @@ export const FONT_PACKAGES: Record<string, { package: string; family: string }> 
 export const FONT_SUBSETS = ["latin", "latin-ext"] as const;
 
 export class FontMissingError extends Error {
-  constructor(readonly fontId: string) {
+  readonly fontId: string;
+  constructor(fontId: string) {
     super(`Font not available: ${fontId}`);
+    this.fontId = fontId;
     this.name = "FontMissingError";
   }
 }

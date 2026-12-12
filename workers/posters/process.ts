@@ -34,12 +34,12 @@ const IMAGE_HOSTS = ["www.artic.edu", "openaccess-cdn.clevelandart.org"];
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 const AIC_USER_AGENT = "VerbumArt (open-source quotation poster tool)";
 
+// Plain fields, not parameter properties: Node runs workers with type stripping only.
 export class RunFailure extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-  ) {
+  readonly code: string;
+  constructor(code: string, message: string) {
     super(message);
+    this.code = code;
     this.name = "RunFailure";
   }
 }

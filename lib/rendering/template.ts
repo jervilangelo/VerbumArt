@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { FONT_IDS } from "@/lib/branding/options";
+// Relative with extension: workers load this module with Node type stripping (no path aliases).
+import { FONT_IDS } from "../branding/options.ts";
 
 /**
  * Poster templates (MASTER_PLAN §4 "Render and quality gates"): restricted data, never code or
