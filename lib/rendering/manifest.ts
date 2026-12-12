@@ -35,6 +35,10 @@ export const renderManifestSchema = z.strictObject({
     attributionOverflow: z.boolean(),
     upscale: z.number(),
   }),
+  /** Layout adjustments requested by bounded regeneration (Phase 6). */
+  adjustments: z.strictObject({ forcePanel: z.boolean(), expandQuote: z.boolean() }),
+  /** Effective text regions after adjustments; quality gates check boxes against these. */
+  regions: z.strictObject({ quote: rect, attribution: rect }),
   boxes: z.strictObject({ quote: rect, attribution: rect, watermark: rect.nullable() }),
   text: z.strictObject({ quote: z.string(), attribution: z.string() }),
   missingGlyphs: z.array(z.string()),

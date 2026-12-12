@@ -44,7 +44,19 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
+      - name: Unit tests (with per-fixture quality reports)
+        run: pnpm test
+        env:
+          QUALITY_REPORT_DIR: ${{ runner.temp }}/quality-reports
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: quality-reports
+          path: ${{ runner.temp }}/quality-reports/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - run: pnpm build
 
       - name: Install Chromium

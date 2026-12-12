@@ -46,6 +46,22 @@ export interface RenderJob {
   image: { bytes: Uint8Array; mime: "image/png" | "image/jpeg" | "image/webp" };
   /** Square crop in source pixels; centred when omitted. */
   crop?: { x: number; y: number; size: number };
+  /** Bounded-regeneration adjustments (Phase 6): force the text panel, enlarge the quotation region. */
+  adjustments?: { forcePanel?: boolean; expandQuote?: boolean };
+}
+
+/** Applies layout adjustments to a copy of the template; the quotation can grow up to the safe area. */
+export function effectiveTemplate(
+  template: TemplateSpec,
+  adjustments: RenderJob["adjustments"],
+): TemplateSpec {
+  if (!adjustments?.expandQuote) return template;
+  const top = template.safeArea + 18;
+  const bottom = template.regions.attribution.y - 16;
+  return {
+    ...template,
+    regions: { ...template.regions, quote: { ...template.regions.quote, y: top, height: bottom - top } },
+  };
 }
 
 export interface RenderResult {
@@ -96,7 +112,11 @@ function watermarkRegion(template: TemplateSpec, job: RenderJob) {
 }
 
 export async function renderPoster(browser: Browser, job: RenderJob): Promise<RenderResult> {
-  const { template } = job;
+  const template = effectiveTemplate(job.template, job.adjustments);
+  const adjustments = {
+    forcePanel: job.adjustments?.forcePanel === true,
+    expandQuote: job.adjustments?.expandQuote === true,
+  };
   const { width, height } = template.size;
   const fonts = embedFonts([
     {
@@ -206,7 +226,8 @@ export async function renderPoster(browser: Browser, job: RenderJob): Promise<Re
     const rgb: Rgb[] = [];
     for (let i = 0; i < pixels.length; i += 3) rgb.push([pixels[i]!, pixels[i + 1]!, pixels[i + 2]!]);
     const contrast = decideContrast(rgb, job.palette, {
-      maxOpacity: template.overlay.maxOpacity,
+      // Forcing the panel skips the overlay search entirely.
+      maxOpacity: adjustments.forcePanel ? -1 : template.overlay.maxOpacity,
       step: template.overlay.step,
       minContrast: template.minContrast,
     });
@@ -363,6 +384,8 @@ export async function renderPoster(browser: Browser, job: RenderJob): Promise<Re
         attributionOverflow: attributionFit.overflow,
         upscale,
       },
+      adjustments,
+      regions: { quote: template.regions.quote, attribution: template.regions.attribution },
       boxes: { quote: measured.quote, attribution: measured.attribution, watermark: measured.watermark },
       text: { quote: measured.quoteText, attribution: measured.attributionText },
       missingGlyphs: measured.missing,

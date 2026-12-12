@@ -3,6 +3,81 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      poster_flag_resolutions: {
+        Row: {
+          check_id: string;
+          created_at: string;
+          evidence: string;
+          flag: string;
+          id: string;
+          resolved_by: string | null;
+          workspace_id: string;
+        };
+        Insert: {
+          check_id?: string;
+          created_at?: string;
+          evidence?: string;
+          flag?: string;
+          id?: string;
+          resolved_by?: string | null;
+          workspace_id?: string;
+        };
+        Update: {
+          check_id?: string;
+          created_at?: string;
+          evidence?: string;
+          flag?: string;
+          id?: string;
+          resolved_by?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [];
+      };
+      poster_quality_checks: {
+        Row: {
+          attempt: number;
+          checker_version: string;
+          created_at: string;
+          hard_failures: Json;
+          id: string;
+          metrics: Json;
+          poster_id: string;
+          results: Json;
+          seq: number;
+          soft_flags: Json;
+          verdict: string;
+          workspace_id: string;
+        };
+        Insert: {
+          attempt?: number;
+          checker_version?: string;
+          created_at?: string;
+          hard_failures?: Json;
+          id?: string;
+          metrics?: Json;
+          poster_id?: string;
+          results?: Json;
+          seq?: number;
+          soft_flags?: Json;
+          verdict?: string;
+          workspace_id?: string;
+        };
+        Update: {
+          attempt?: number;
+          checker_version?: string;
+          created_at?: string;
+          hard_failures?: Json;
+          id?: string;
+          metrics?: Json;
+          poster_id?: string;
+          results?: Json;
+          seq?: number;
+          soft_flags?: Json;
+          verdict?: string;
+          workspace_id?: string;
+        };
+        Relationships: [];
+      };
       artwork_licenses: {
         Row: {
           artwork_id: string;
@@ -1227,6 +1302,14 @@ export type Database = {
       };
     };
     Functions: {
+      record_quality_check: {
+        Args: { p_attempt: number; p_poster_id: string; p_report: Json; p_workspace_id: string };
+        Returns: Database["public"]["Tables"]["poster_quality_checks"]["Row"];
+      };
+      resolve_quality_flag: {
+        Args: { p_evidence: string; p_flag: string; p_poster_id: string };
+        Returns: Database["public"]["Tables"]["generated_posters"]["Row"];
+      };
       accept_invite: {
         Args: { p_token: string };
         Returns: {
