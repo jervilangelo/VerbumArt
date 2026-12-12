@@ -1,7 +1,7 @@
 # VerbumArt master plan
 
 **Create. Curate. Publish. Automatically.**
-Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 6 (Phases 0–3 complete; Phase 4 deployed, calibration pending; Phase 5 deployed, live rendering waits for Phase 9; see §11)
+Architecture baseline · 10 December 2026 · Updated 11 December 2026 · Current phase: 7 (Phases 0–3 and 6 complete; Phase 4 deployed, calibration pending; Phase 5 deployed, live rendering waits for Phase 9; see §11)
 
 ## 1. Product and decision status
 
@@ -700,7 +700,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 6 — Quality assurance engine
 
-**Status (12 December 2026): implemented and validated in CI.** Delivered:
+**Status (12 December 2026): complete and deployed to production** (automatic checks after renders wait for the Phase 9 worker broker). Delivered:
 
 - **`lib/quality/gates.ts`** (`quality@1`, pure and deterministic):
   - **16 hard gates:**
@@ -737,7 +737,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 **Outstanding.**
 
 - Running the gates automatically after each render needs the Phase 9 worker broker, the same dependency as Phase 5.
-- Apply the migration to staging and production, and merge.
+- **Rollout** is done: the migration is applied to staging and production. Read-only checks show no direct writes, no anon grants or function execution, RLS on every table, and zero internal functions executable by signed-in users (the forward fix is live). `main` is at `bd92149`, and the production smoke passes.
 
 **Next phase:** Phase 7, the content management dashboard.
 
