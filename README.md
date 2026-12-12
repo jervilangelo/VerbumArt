@@ -26,10 +26,16 @@ VerbumArt is in early development. Phase 0 (brand identity) and Phase 1 (applica
 - **Sources.** Record what each source permits. Automated discovery is refused until permission is recorded; the Puritan Paperbacks source stays manual-only for now.
 - **Artwork.** For an eligible quotation, **Find artwork** searches the Art Institute of Chicago (public domain) and the Cleveland Museum of Art (CC0). It ranks candidates by meaning, context, crop, quality and freshness, and shows each image with its credit, rights evidence and why it was chosen. Artwork without documented reuse rights is never scored. The ranking is still being calibrated; see the master plan, Phase 4.
 - **Poster engine.** A deterministic renderer (`workers/`, `pnpm render:poster`) composes 1080 × 1080 PNG posters. It sets typography to fit, never truncates (overlong text goes to review), keeps text contrast at 4.5:1 or better, flags missing glyphs and excessive upscaling, makes no network requests, and writes a manifest describing every decision. CI checks that renders in the pinned Playwright image produce identical pixels. Rendering posters from inside the app arrives with the background worker (Phase 9).
+- **Quality gates.** Every poster is checked before it can be approved:
+  - its exact rendered words and attribution, fit, bounds, collisions, glyphs, contrast and upscaling;
+  - whether the quotation and the artwork rights are still eligible;
+  - duplicates and artwork reuse at the destination.
+
+  Hard failures block approval and no one can override them. Fixable layout problems get at most two automatic re-renders. Soft concerns need an editor's written reason to clear.
 - **REST API.** The same actions are available under `/api/v1`, plus health endpoints.
 - **Isolation.** The database enforces every rule with row-level security, so a workspace's data is invisible to non-members through the app, the API or direct database access.
 
-**Not built yet:** automated quotation discovery and in-app poster rendering (both need the background worker), quality gates, publishing and scheduling (Phases 6 to 9).
+**Not built yet:** automated quotation discovery and in-app poster rendering (both need the background worker), publishing and scheduling (Phases 7 to 9).
 
 ## Brand
 
@@ -147,7 +153,7 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | 3 | Quotation research and verification | Done, deployed |
 | 4 | Artwork intelligence | Deployed; calibration under review |
 | 5 | Poster generation engine | Deployed; in-app rendering waits for the worker |
-| 6 | Quality assurance | Planned |
+| 6 | Quality assurance | Implemented |
 | 7–9 | Dashboard, Facebook publishing and autonomous scheduling | Planned |
 | 10–11 | Testing, security, optimization and open-source release | Planned |
 

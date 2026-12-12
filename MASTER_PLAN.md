@@ -700,6 +700,47 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 6 — Quality assurance engine
 
+**Status (12 December 2026): implemented and validated in CI.** Delivered:
+
+- **`lib/quality/gates.ts`** (`quality@1`, pure and deterministic):
+  - **16 hard gates:**
+    - **Output:** exact dimensions; zero network requests.
+    - **Text:** the rendered DOM text equals the verified display text (NFC only; DOM is authoritative, OCR is not used), and the attribution equals the verified citation.
+    - **Layout:** no quotation or attribution overflow; boxes inside their effective regions and the safe area; no collisions between quotation, attribution and watermark.
+    - **Rendering:** no missing glyphs, contrast at or above the template minimum, upscaling at most 1.25×.
+    - **Re-checked against current state:** quotation still eligible, rights still eligible (public domain or CC0), artwork match passed, quotation not already published to the destination, artwork outside the reuse cooldown.
+  - **4 soft flags:** weak pairing (semantic score under 85), text-panel variant, quotation at its floor size, and rights evidence older than the policy allows.
+  - **Verdicts:** `eligible`, `review` or `blocked`. Any hard failure blocks.
+  - **Bounded regeneration:** `nextStep` allows at most two re-renders, and only when every hard failure is fixable by layout: contrast (force the text panel) or overflow (expand the quotation region within the safe area), plus the bounds and collision failures an overflow causes.
+  - **Overrides:** `resolveFlags` clears soft flags only with evidence of at least 10 characters and never clears hard failures.
+- **Renderer.** `adjustments` (force panel, expand quotation) are recorded in manifest v1 together with the effective regions. `workers/quality/pipeline.ts` runs render → gates → re-render within the budget and returns every attempt.
+- **Schema** (`20261216000000_quality.sql`):
+  - Append-only `poster_quality_checks` (one row per attempt, attempts 0–2, the verdict must follow from the failures) and `poster_flag_resolutions`.
+  - `record_quality_check` is worker-only. It refuses reports for other bytes, unknown gate names and inconsistent verdicts, and sets `qc_status` to passed, review or failed.
+  - `resolve_quality_flag` lets editors resolve soft flags on the latest check. It refuses hard gates with `hard_gate_not_overridable` and refuses soft flags on blocked posters. A poster passes only when every flag is resolved.
+  - **Security forward fix.** Each earlier migration re-granted execution on every function before revoking only its own internal functions, which re-exposed internal functions revoked earlier. This was never reachable over the Data API, because `private` isn't exposed. One explicit revoke list now covers every internal and worker-only function, and pgTAP asserts none is executable by signed-in users.
+- **API.** `GET W/posters/{id}` returns the poster, its latest check with resolutions, and a five-minute signed preview URL. `POST W/posters/{id}/flags` resolves a soft flag with evidence.
+
+**Validation (CI, all passing).**
+
+- **Fault injection.** 17 fixtures cover clean, clipping, text mismatch, punctuation mismatch, wrong attribution, low contrast, invalid rights, duplicate quotation, recent artwork, poor pairing, failed pairing, a quotation no longer eligible, missing glyphs, network requests, upscaling, panel at floor size, and stale rights. Each writes a report, and CI uploads them as the `quality-reports` artifact (17 files). Further tests cover regeneration bounds and fixability, and overrides refused for hard gates or missing evidence.
+- **Real renders.** Render-pipeline tests in the pinned image: a clean poster is eligible on the first attempt; a real overflow is fixed by the first re-render (expanded region); hopeless text stops after exactly attempts 0, 1 and 2 with `rerender_budget_exhausted` and is never truncated; forcing the panel keeps contrast at or above 4.5:1. The golden pixel hashes are unchanged.
+- **pgTAP.** The quality suite covers worker-only recording, the byte, gate and verdict integrity checks, the attempt bound, qc_status transitions, viewer denial, hard gates refused even for owners, blocked posters staying blocked, evidence requirements, single resolution, no direct status writes, tenancy, and the internal-function privileges.
+- **Unit.** 220 tests in total.
+
+**Decisions introduced.**
+
+- **No OCR.** DOM comparison is authoritative, and an advisory OCR check can be added later without changing verdicts.
+- **No rights override.** Stale rights evidence is a soft flag in review, but ineligible rights are a hard failure.
+- **Destination history.** The duplicate and cooldown gates take destination history as input; real history arrives with publications in Phase 8.
+
+**Outstanding.**
+
+- Running the gates automatically after each render needs the Phase 9 worker broker, the same dependency as Phase 5.
+- Apply the migration to staging and production, and merge.
+
+**Next phase:** Phase 7, the content management dashboard.
+
 **Objective and prerequisites.** Make all Phase 5 poster revisions eligible, rejected or reviewable under explicit criteria.
 
 **Scope, tasks and files.** Implement `lib/quality/`, structured manifests, layout and contrast metrics, quote/rights/semantic/duplicate gates, review verdicts and bounded regeneration.
