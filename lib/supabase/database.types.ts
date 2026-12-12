@@ -609,10 +609,10 @@ export type Database = {
         Insert: {
           attempt?: number;
           claimed_at?: string | null;
-          finished_at?: string | null;
           connection_id?: string | null;
           created_at?: string;
           due_at?: string | null;
+          finished_at?: string | null;
           id?: string;
           kind: string;
           mode: string;
@@ -629,10 +629,10 @@ export type Database = {
         Update: {
           attempt?: number;
           claimed_at?: string | null;
-          finished_at?: string | null;
           connection_id?: string | null;
           created_at?: string;
           due_at?: string | null;
+          finished_at?: string | null;
           id?: string;
           kind?: string;
           mode?: string;
@@ -1350,21 +1350,6 @@ export type Database = {
       };
     };
     Functions: {
-      claim_poster_run: { Args: never; Returns: Database["public"]["Tables"]["pipeline_runs"]["Row"][] };
-      finish_poster_run: {
-        Args: { p_run_id: string; p_state: string; p_summary: Json };
-        Returns: Database["public"]["Tables"]["pipeline_runs"]["Row"];
-      };
-      request_poster_render: {
-        Args: {
-          p_focus?: string;
-          p_match_id: string;
-          p_request_key: string;
-          p_template_id: string;
-          p_workspace_id: string;
-        };
-        Returns: Database["public"]["Tables"]["pipeline_runs"]["Row"];
-      };
       accept_invite: {
         Args: { p_token: string };
         Returns: {
@@ -1394,6 +1379,35 @@ export type Database = {
           to: "workspaces";
           isOneToOne: true;
           isSetofReturn: false;
+        };
+      };
+      claim_poster_run: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          attempt: number;
+          claimed_at: string | null;
+          connection_id: string | null;
+          created_at: string;
+          due_at: string | null;
+          finished_at: string | null;
+          id: string;
+          kind: string;
+          mode: string;
+          policy_snapshot: NonNullable<Json>;
+          request_key: string;
+          requested_by: string | null;
+          schedule_id: string | null;
+          slot_date: string | null;
+          state: string;
+          summary: NonNullable<Json>;
+          updated_at: string;
+          workspace_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "pipeline_runs";
+          isOneToOne: false;
+          isSetofReturn: true;
         };
       };
       complete_asset_upload: {
@@ -1554,6 +1568,35 @@ export type Database = {
         };
       };
       delete_workspace: { Args: { p_confirm_slug: string; p_workspace_id: string }; Returns: undefined };
+      finish_poster_run: {
+        Args: { p_run_id: string; p_state: string; p_summary: Json };
+        Returns: {
+          attempt: number;
+          claimed_at: string | null;
+          connection_id: string | null;
+          created_at: string;
+          due_at: string | null;
+          finished_at: string | null;
+          id: string;
+          kind: string;
+          mode: string;
+          policy_snapshot: NonNullable<Json>;
+          request_key: string;
+          requested_by: string | null;
+          schedule_id: string | null;
+          slot_date: string | null;
+          state: string;
+          summary: NonNullable<Json>;
+          updated_at: string;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "pipeline_runs";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       readiness_probe: { Args: Record<PropertyKey, never>; Returns: boolean };
       record_artwork_matches: {
         Args: {
@@ -1565,9 +1608,12 @@ export type Database = {
           p_workspace_id: string;
         };
         Returns: {
+          attempt: number;
+          claimed_at: string | null;
           connection_id: string | null;
           created_at: string;
           due_at: string | null;
+          finished_at: string | null;
           id: string;
           kind: string;
           mode: string;
@@ -1687,6 +1733,41 @@ export type Database = {
       };
       reject_asset_upload: { Args: { p_upload_id: string }; Returns: undefined };
       remove_member: { Args: { p_member_id: string }; Returns: undefined };
+      request_poster_render: {
+        Args: {
+          p_focus?: string;
+          p_match_id: string;
+          p_request_key: string;
+          p_template_id: string;
+          p_workspace_id: string;
+        };
+        Returns: {
+          attempt: number;
+          claimed_at: string | null;
+          connection_id: string | null;
+          created_at: string;
+          due_at: string | null;
+          finished_at: string | null;
+          id: string;
+          kind: string;
+          mode: string;
+          policy_snapshot: NonNullable<Json>;
+          request_key: string;
+          requested_by: string | null;
+          schedule_id: string | null;
+          slot_date: string | null;
+          state: string;
+          summary: NonNullable<Json>;
+          updated_at: string;
+          workspace_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "pipeline_runs";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       reserve_asset_upload: {
         Args: {
           p_content_type: string;
