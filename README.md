@@ -13,7 +13,7 @@ VerbumArt is an open-source project for turning verified quotations into artwork
 
 ## Project status
 
-VerbumArt is in early development. Phases 0 to 6 (brand identity through the quality engine) are complete and deployed, and Phase 7 (the content management dashboard) is being rolled out. The app is deployed at [verbumart.vercel.app](https://verbumart.vercel.app). See the [master plan](MASTER_PLAN.md) for the roadmap and [contributor instructions](AGENTS.md) for working rules.
+VerbumArt is in early development. Phases 0 to 7 (brand identity through the content management dashboard) are complete and deployed. The app is deployed at [verbumart.vercel.app](https://verbumart.vercel.app). See the [master plan](MASTER_PLAN.md) for the roadmap and [contributor instructions](AGENTS.md) for working rules.
 
 **What works today:**
 
@@ -157,7 +157,7 @@ Workspaces will define their own providers, topics, typography, templates, sched
 | 4 | Artwork intelligence | Deployed; calibration under review |
 | 5 | Poster generation engine | Deployed; in-app rendering waits for the worker |
 | 6 | Quality assurance | Done, deployed |
-| 7 | Content management dashboard | Built; rollout in progress |
+| 7 | Content management dashboard | Done, deployed; production rendering waits for the worker |
 | 8–9 | Facebook publishing and autonomous scheduling | Planned |
 | 10–11 | Testing, security, optimization and open-source release | Planned |
 

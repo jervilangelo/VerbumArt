@@ -749,7 +749,7 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 
 ### Phase 7 — Content management dashboard
 
-**Status (12 December 2026): implemented on branch `phase-7-dashboard`; rollout pending.** In-app renders run with the local worker (`pnpm worker:posters`) in local and CI environments only; production execution waits for the Phase 9 worker broker. Delivered:
+**Status (12 December 2026): complete and deployed to production.** In-app renders run with the local worker (`pnpm worker:posters`) in local and CI environments only; production execution waits for the Phase 9 worker broker. Delivered:
 
 - **Pages** (all under `/w/:slug`, server-rendered from the same services as the REST handlers):
   - **Overview** adds the next slot, posters needing review, ready drafts and recent renders.
@@ -771,7 +771,9 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 - **Worker.** `workers/posters/process.ts` loads the snapshot, fetches the artwork from allowlisted museum hosts (20 MB cap, signature check; synthetic images in `test`), renders with the quality gates, uploads to the private bucket, registers the poster and records the check. `workers/drain-posters.ts` refuses non-local URLs and environments other than `local` and `test`.
 - **API.** `GET/POST W/posters` (202 job receipt), `GET W/jobs`, `GET W/jobs/{id}`, `GET /me/export`.
 
-**Validation (local).** Format, lint, typecheck and build pass. Unit: 229 tests, including slots across DST and gaps, crop focus, attribution and request validation. Fixture-mode browser tests pass (21). New pgTAP suite `08_poster_runs` (role and tenancy, validation, idempotency, stale verification, worker protocol, reclaim, pending budget, privileges) and the database journey `tests/e2e/dashboard.spec.ts` (empty states, approve → find artwork → Studio by keyboard → worker render → announced completion → flag resolution → publisher queue → viewer controls and API denial → 375 px navigation) run in CI.
+**Validation (CI, all passing).** Unit: 232 tests, including slots across DST and gaps, crop focus, attribution, request validation, and loading each worker entry point under plain Node. Render: 40 tests in the pinned image, golden hashes unchanged. pgTAP `08_poster_runs`: role and tenancy, validation, idempotency, stale verification, worker protocol, reclaim, pending budget, privileges, and every relation the worker reads. Integration: 34. Browser: 42 passed, including the database journey `tests/e2e/dashboard.spec.ts` (empty states, approve → find artwork → Studio by keyboard → worker render → announced completion → flag resolution → publisher queue → viewer controls and API denial → 375 px navigation).
+
+**Fixes found by the journey.** Node's strip-only TypeScript rejected parameter properties and the `@/` alias in modules the worker loads; both were replaced, and a unit test now loads each worker entry point. The worker lacked SELECT on `quotation_sources` behind the security-invoker overview view; the forward-fix migration adds it.
 
 **Decisions introduced.**
 
@@ -779,7 +781,11 @@ Every phase closes with a reviewed change set, passing applicable regression tes
 - **Account deletion deferred to Phase 9.** Deleting an Auth user needs the server-side broker; the account page says so.
 - **Schedules read from policy.** Schedule editing arrives with publishing connections in Phase 8.
 
-**Outstanding.** CI on the branch, staging and production rollout; production rendering (Phase 9 broker).
+**Outstanding.** Production rendering needs the Phase 9 worker broker.
+
+- **Rollout** is done: both migrations are applied to staging and production. Read-only checks show no direct writes, no anon grants, RLS on every table, `claim_poster_run` not executable by signed-in users, and the same function exposure as before the phase (only the existing RLS helpers in the unexposed `private` schema, plus the public readiness probe). The preview and production return readiness 200, 401 from `/api/v1/workspaces` and `/api/v1/me/export` when signed out, and redirect the new pages to sign-in. `main` is at `5f5de71`.
+
+**Next phase:** Phase 8, Facebook publishing.
 
 
 **Objective and prerequisites.** Give editors a full workspace workflow after Phases 2–6.
